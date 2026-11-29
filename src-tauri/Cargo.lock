@@ -3263,6 +3263,7 @@ name = "nexq"
 version = "3.0.0"
 dependencies = [
  "async-trait",
+ "base64 0.22.1",
  "bzip2",
  "chrono",
  "core-foundation 0.10.1",

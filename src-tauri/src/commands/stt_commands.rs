@@ -52,6 +52,9 @@ pub async fn set_stt_provider(app: AppHandle, provider: String) -> Result<(), St
                     // Per-party routing reads these credentials directly when
                     // it creates each provider; do not cache the MAI key here.
                 }
+                STTProviderType::QwenLiveTranslate => {
+                    // Per-party routing reads Qwen credentials directly.
+                }
                 STTProviderType::GroqWhisper => {
                     if let Ok(Some(key)) = cred.get_key("groq_whisper") {
                         router.set_groq_whisper_api_key(&key);
@@ -102,6 +105,25 @@ pub async fn test_stt_connection(app: AppHandle, provider: String) -> Result<boo
         return crate::stt::azure_mai_streaming::test_azure_mai_connection(app, key, region).await;
     }
 
+    // Validate Qwen's two required credentials without opening a billable
+    // realtime session. The live WebSocket is opened when capture starts.
+    if provider_type == STTProviderType::QwenLiveTranslate {
+        let cred_mgr = state.credentials.as_ref()
+            .ok_or_else(|| "Credential manager not initialized".to_string())?;
+        let credentials = cred_mgr.lock()
+            .map_err(|e| format!("Failed to lock credential manager: {}", e))?;
+        let key = credentials.get_key(crate::stt::qwen_livetranslate::ID)
+            .map_err(|e| e.to_string())?
+            .filter(|value| !value.trim().is_empty())
+            .ok_or_else(|| "Qwen API Key 未配置".to_string())?;
+        let workspace = credentials.get_key(crate::stt::qwen_livetranslate::WORKSPACE_KEY)
+            .map_err(|e| e.to_string())?
+            .filter(|value| !value.trim().is_empty())
+            .ok_or_else(|| "阿里云百炼 Workspace ID 未配置".to_string())?;
+        drop((key, workspace));
+        return Ok(true);
+    }
+
     // Initialize STTRouter if needed
     ensure_stt_initialized(&app, &state)?;
 
@@ -136,6 +158,9 @@ pub async fn test_stt_connection(app: AppHandle, provider: String) -> Result<boo
                     }
                 }
                 STTProviderType::AzureMaiStreaming => {
+                    // Handled above without holding the router lock.
+                }
+                STTProviderType::QwenLiveTranslate => {
                     // Handled above without holding the router lock.
                 }
                 STTProviderType::GroqWhisper => {

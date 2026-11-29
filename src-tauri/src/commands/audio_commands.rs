@@ -168,6 +168,31 @@ fn result_segment_json(id: &str, speaker: &str, result: &crate::stt::provider::T
     with_turn(seg, result.turn)
 }
 
+fn take_qwen_translation(
+    result: &crate::stt::provider::TranscriptResult,
+) -> Option<crate::stt::qwen_livetranslate::InlineTranslation> {
+    if !result.is_final {
+        return None;
+    }
+    result.segment_id.as_deref().and_then(crate::stt::qwen_livetranslate::take_translation)
+}
+
+fn emit_qwen_translation(
+    app: &AppHandle,
+    segment_id: &str,
+    translation: crate::stt::qwen_livetranslate::InlineTranslation,
+) {
+    let payload = crate::translation::TranslationResult {
+        segment_id: Some(segment_id.to_string()),
+        original_text: translation.original_text,
+        translated_text: translation.translated_text,
+        source_lang: translation.source_lang,
+        target_lang: translation.target_lang,
+        provider: crate::stt::qwen_livetranslate::ID.to_string(),
+    };
+    let _ = app.emit("translation_result", payload);
+}
+
 /// Adds the provider's turn signal ("eager_end", "resumed", "end"), if any.
 fn with_turn(mut seg: serde_json::Value, turn: Option<crate::stt::provider::TurnSignal>) -> serde_json::Value {
     if let Some(turn) = turn {
@@ -1424,7 +1449,8 @@ pub async fn start_capture_per_party(
         let stt_app = app.clone();
         let prefix = session_prefix.clone();
         let use_accumulator = you.stt_provider != "web_speech"
-            && you.stt_provider != "whisper_cpp";
+            && you.stt_provider != "whisper_cpp"
+            && you.stt_provider != crate::stt::qwen_livetranslate::ID;
         let mut tally = TranscriptTally::new("You", &you.stt_provider);
         let you_signal_for_task = you_signal.clone();
         let pause_threshold = if use_accumulator {
@@ -1500,10 +1526,16 @@ pub async fn start_capture_per_party(
                         } else {
                             "transcript_update"
                         };
-                        let payload = serde_json::json!({
-                            "segment": result_segment_json(&seg_id, "User", &result)
-                        });
+                        let inline_translation = take_qwen_translation(&result);
+                        let mut segment = result_segment_json(&seg_id, "User", &result);
+                        if inline_translation.is_some() {
+                            segment["translation_ready"] = serde_json::json!(true);
+                        }
+                        let payload = serde_json::json!({ "segment": segment });
                         let _ = stt_app.emit(event_name, &payload);
+                        if let Some(translation) = inline_translation {
+                            emit_qwen_translation(&stt_app, &seg_id, translation);
+                        }
                     },
                 )
                 .await;
@@ -1522,9 +1554,61 @@ pub async fn start_capture_per_party(
         let prefix = session_prefix.clone();
         let intel_arc = app.state::<AppState>().intelligence.clone();
         let pause_threshold = app.state::<AppState>().pause_threshold_ms.clone();
+        let use_accumulator = them.stt_provider != crate::stt::qwen_livetranslate::ID;
         let mut tally = TranscriptTally::new("Them", &them.stt_provider);
         let them_signal_for_task = them_signal.clone();
         let transcript_task = tokio::spawn(async move {
+            if !use_accumulator {
+                // Qwen segments utterances itself and pairs each source item
+                // with a translation. Accumulating would break that pairing.
+                let mut counter = 0u64;
+                side_swap::pump_direct(
+                    &mut them_stt_rx,
+                    &them_signal_for_task,
+                    |result| tally.record(result.is_final),
+                    |generation, result| {
+                        let generation = side_swap::generation_prefix(&prefix, generation);
+                        let seg_id = if let Some(ref custom_id) = result.segment_id {
+                            format!("them_{}_{}", generation, custom_id)
+                        } else {
+                            if result.is_final { counter += 1; }
+                            format!("them_{}_{}", generation, if result.is_final { counter } else { counter + 1 })
+                        };
+                        let inline_translation = take_qwen_translation(&result);
+                        let mut segment = result_segment_json(&seg_id, "Them", &result);
+                        if inline_translation.is_some() {
+                            segment["translation_ready"] = serde_json::json!(true);
+                        }
+                        let event_name = if result.is_final { "transcript_final" } else { "transcript_update" };
+                        let payload = serde_json::json!({ "segment": segment });
+                        let _ = stt_app.emit(event_name, &payload);
+                        if let Some(translation) = inline_translation {
+                            emit_qwen_translation(&stt_app, &seg_id, translation);
+                        }
+
+                        if let Some(ref intel) = intel_arc {
+                            if let Ok(mut engine) = intel.lock() {
+                                engine.note_them_line(&seg_id, &result.text, result.is_final);
+                                if result.is_final {
+                                    engine.push_transcript(
+                                        result.text.clone(),
+                                        "Them".to_string(),
+                                        result.timestamp_ms,
+                                        true,
+                                    );
+                                }
+                            }
+                        }
+                        if result.is_final {
+                            if let Some(rt) = crate::live_runtime::global() {
+                                rt.feed_current("Them", &result.text, result.timestamp_ms);
+                            }
+                        }
+                    },
+                ).await;
+                return;
+            }
+
             use std::sync::atomic::Ordering;
             let threshold = pause_threshold.load(Ordering::Relaxed);
             let mut accumulator =
@@ -2091,6 +2175,19 @@ async fn create_stt_provider_for_party(
             p.set_language(&stt_language);
             Ok(Some(Box::new(p)))
         }
+        STTProviderType::QwenLiveTranslate => {
+            let key = get_credential_key(state, crate::stt::qwen_livetranslate::ID)
+                .unwrap_or_default();
+            let workspace = get_credential_key(state, crate::stt::qwen_livetranslate::WORKSPACE_KEY)
+                .unwrap_or_default();
+            let mut provider = crate::stt::qwen_livetranslate::QwenLiveTranslateSTT::new(
+                key,
+                workspace,
+                party_role,
+            );
+            provider.set_target_language("zh");
+            Ok(Some(Box::new(provider)))
+        }
         STTProviderType::GroqWhisper => {
             let lang = stt_language.clone();
             let key = get_credential_key(state, "groq_whisper");
@@ -2384,7 +2481,8 @@ fn supports_auto_language(provider: &crate::stt::provider::STTProviderType, mode
         STTProviderType::GroqWhisper
         | STTProviderType::WhisperApi
         | STTProviderType::Cartesia
-        | STTProviderType::AzureMaiStreaming => true,
+        | STTProviderType::AzureMaiStreaming
+        | STTProviderType::QwenLiveTranslate => true,
         STTProviderType::ParakeetTdt => model.starts_with("parakeet-tdt-0.6b-v3"),
         _ => false,
     }

@@ -67,6 +67,8 @@ export interface TranscriptSegment {
    * Absent for providers without turn detection.
    */
   turn?: TurnSignal;
+  /** LiveTranslate already supplied the translation for this segment. */
+  translation_ready?: boolean;
 }
 
 /** Mirrors `TurnSignal` in src-tauri/src/stt/provider.rs. */
@@ -542,6 +544,7 @@ export type STTProviderType =
   | "whisper_api"
   | "azure_speech"
   | "azure_mai_streaming"
+  | "qwen_livetranslate"
   | "groq_whisper"
   | "cartesia"
   | "web_speech"

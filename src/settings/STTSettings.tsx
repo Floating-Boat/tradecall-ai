@@ -91,7 +91,19 @@ const AZURE_MAI_REGIONS = [
 const AZURE_MAI_GUIDE_URL =
   "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/mai-transcribe-2-streaming-speech-sdk";
 
+const QWEN_WORKSPACE_KEY = "qwen_livetranslate_workspace";
+
 const PROVIDER_OPTIONS: ProviderOption[] = [
+  {
+    value: "qwen_livetranslate",
+    label: "Qwen3.8 实时翻译",
+    description: "阿里云百炼：实时原文转写 + 中文翻译",
+    requiresApiKey: true,
+    credentialKey: "qwen_livetranslate",
+    needsRegion: true,
+    regionCredentialKey: QWEN_WORKSPACE_KEY,
+    defaultRegion: "",
+  },
   {
     value: "web_speech",
     label: "Web Speech",
@@ -548,9 +560,9 @@ export function STTSettings() {
         const keyExists = await hasApiKey(credKey);
         if (cancelled) return;
         setHasStoredKey(keyExists);
-        // MAI keys are write-only in the UI: discover presence, but never
+        // MAI and Qwen keys are write-only in the UI: discover presence, but never
         // read the long-lived secret back into JavaScript or the input field.
-        if (keyExists && selectedProvider !== "azure_mai_streaming" && !keepTyped) {
+        if (keyExists && selectedProvider !== "azure_mai_streaming" && selectedProvider !== "qwen_livetranslate" && !keepTyped) {
           const stored = await getApiKey(credKey);
           if (cancelled) return;
           if (stored) setApiKey(stored);
@@ -852,8 +864,8 @@ export function STTSettings() {
     try {
       // Temporarily store so the backend can read it during test
       await storeApiKey(option.credentialKey, apiKey.trim());
-      if (option.needsRegion && azureRegion.trim()) {
-        await storeApiKey("azure_speech_region", azureRegion.trim());
+      if (option.needsRegion && option.regionCredentialKey && azureRegion.trim()) {
+        await storeApiKey(option.regionCredentialKey, azureRegion.trim());
       }
 
       const success = await testSTTConnection(provider);
@@ -1221,7 +1233,11 @@ export function STTSettings() {
       {currentProviderOption?.needsRegion && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
           <label htmlFor="stt-provider-region" className="mb-3 block text-sm font-semibold text-primary/80">
-            {selectedProvider === "azure_mai_streaming" ? "Speech Resource region" : "Azure Region"}
+            {selectedProvider === "qwen_livetranslate"
+              ? "阿里云百炼 Workspace ID"
+              : selectedProvider === "azure_mai_streaming"
+                ? "Speech Resource region"
+                : "Azure Region"}
           </label>
           {currentProviderOption.regionOptions ? (
             <select
@@ -1251,12 +1267,14 @@ export function STTSettings() {
               onChange={(e) => setAzureRegion(e.target.value)}
               onBlur={handleSaveRegion}
               aria-describedby="stt-provider-region-description"
-              placeholder="eastus"
+              placeholder={selectedProvider === "qwen_livetranslate" ? "你的 Workspace ID" : "eastus"}
               className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
             />
           )}
           <p id="stt-provider-region-description" className="mt-1.5 text-xs text-muted-foreground">
-            {selectedProvider === "azure_mai_streaming"
+            {selectedProvider === "qwen_livetranslate"
+              ? "填写百炼工作空间 ID；API Key 和 Workspace ID 均保存在 Windows 凭据管理器中。"
+              : selectedProvider === "azure_mai_streaming"
               ? "Choose the region where your Speech Resource was created. The API key and region are saved only after the connection test succeeds."
               : "Azure region for your Speech Services resource (e.g., eastus, westeurope, southeastasia)"}
           </p>

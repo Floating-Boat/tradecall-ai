@@ -108,6 +108,8 @@ export function useTranslation() {
 
         const { segment } = event;
         if (!segment.is_final) return;
+        // Qwen LiveTranslate already emitted a translation with this segment ID.
+        if (segment.translation_ready) return;
 
         const active = autoTranslateActiveRef.current;
         const mid = meetingIdRef.current;

@@ -105,6 +105,13 @@ const STT_OPTIONS: {
     requiresDownload: "parakeet_tdt",
   },
   {
+    value: "qwen_livetranslate",
+    label: "Qwen3.8 实时翻译",
+    shortLabel: "Qwen 翻译",
+    icon: <Zap className="h-3.5 w-3.5" />,
+    requiresKey: true,
+  },
+  {
     value: "deepgram",
     label: "Deepgram",
     shortLabel: "Deepgram",
@@ -162,7 +169,7 @@ function GroupIcon({ id }: { id: SttGroupId }) {
 const EXCLUSIVE_PROVIDERS: STTProviderType[] = ["web_speech", "windows_native"];
 
 const EXCLUSIVE_FALLBACK_ORDER: STTProviderType[] = [
-  "deepgram", "groq_whisper", "whisper_api", "azure_speech", "azure_mai_streaming", "cartesia",
+  "qwen_livetranslate", "deepgram", "groq_whisper", "whisper_api", "azure_speech", "azure_mai_streaming", "cartesia",
   "sherpa_onnx", "ort_streaming", "parakeet_tdt",
 ];
 
@@ -326,7 +333,7 @@ export function MeetingAudioSettings() {
   }
 
   async function checkApiKeys() {
-    const providers = ["deepgram", "whisper_api", "azure_speech", "azure_mai_streaming", "groq_whisper", "cartesia"];
+    const providers = ["qwen_livetranslate", "deepgram", "whisper_api", "azure_speech", "azure_mai_streaming", "groq_whisper", "cartesia"];
     const status: Record<string, boolean> = {};
     for (const p of providers) {
       try {

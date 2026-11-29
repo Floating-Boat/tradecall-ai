@@ -8,6 +8,7 @@ pub mod windows_native;
 pub mod word_diff;
 // Sub-PRD 9: Additional providers
 pub mod azure_mai_streaming;
+pub mod qwen_livetranslate;
 pub mod azure_speech;
 pub mod cartesia;
 pub mod groq_whisper;
@@ -235,6 +236,13 @@ impl STTRouter {
                 self.active_provider = None;
                 self.active_type = Some(provider_type);
                 log::info!("STTRouter: Azure MAI Streaming selected (provider created per-party)");
+                return Ok(());
+            }
+            STTProviderType::QwenLiveTranslate => {
+                // Credentials and workspace are loaded per party/session by
+                // audio_commands, never cached in this legacy router.
+                self.active_provider = None;
+                self.active_type = Some(provider_type);
                 return Ok(());
             }
             STTProviderType::GroqWhisper => {
@@ -582,6 +590,9 @@ impl STTRouter {
             }
             STTProviderType::AzureMaiStreaming => Err(
                 "Azure MAI Streaming connection tests require app-scoped credentials".to_string(),
+            ),
+            STTProviderType::QwenLiveTranslate => Err(
+                "Qwen LiveTranslate connection tests require app-scoped credentials".to_string(),
             ),
             STTProviderType::GroqWhisper => {
                 let key = self

@@ -76,6 +76,7 @@ export function supportsSTTAutoDetection(
     case "groq_whisper":
     case "cartesia":
     case "azure_mai_streaming":
+    case "qwen_livetranslate":
       return true;
     default:
       return false;
@@ -113,6 +114,7 @@ const PROVIDER_NAMES: Partial<Record<STTProviderType, string>> = {
   windows_native: "Windows Speech",
   azure_speech: "Azure Speech",
   azure_mai_streaming: "Azure MAI Streaming",
+  qwen_livetranslate: "Qwen LiveTranslate",
   sherpa_onnx: "Sherpa-ONNX",
   ort_streaming: "ORT Streaming",
 };

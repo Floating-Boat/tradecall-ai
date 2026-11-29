@@ -156,6 +156,8 @@ pub enum STTProviderType {
     AzureSpeech,
     /// Microsoft's MAI-Transcribe-2-Streaming via the Speech SDK.
     AzureMaiStreaming,
+    /// Alibaba Cloud Qwen3.8 realtime speech transcription + translation.
+    QwenLiveTranslate,
     /// Sub-PRD 9: Groq Whisper
     GroqWhisper,
     /// Frontend-only Web Speech API — never instantiated in Rust.
@@ -182,6 +184,7 @@ impl STTProviderType {
             STTProviderType::WhisperApi => "whisper_api",
             STTProviderType::AzureSpeech => "azure_speech",
             STTProviderType::AzureMaiStreaming => super::azure_mai_streaming::ID,
+            STTProviderType::QwenLiveTranslate => super::qwen_livetranslate::ID,
             STTProviderType::GroqWhisper => "groq_whisper",
             STTProviderType::WebSpeech => "web_speech",
             STTProviderType::WhisperCpp => "whisper_cpp",
@@ -200,6 +203,7 @@ impl STTProviderType {
             "whisper_api" => Some(STTProviderType::WhisperApi),
             "azure_speech" => Some(STTProviderType::AzureSpeech),
             super::azure_mai_streaming::ID => Some(STTProviderType::AzureMaiStreaming),
+            super::qwen_livetranslate::ID => Some(STTProviderType::QwenLiveTranslate),
             "groq_whisper" => Some(STTProviderType::GroqWhisper),
             "web_speech" => Some(STTProviderType::WebSpeech),
             "sherpa_onnx" => Some(STTProviderType::SherpaOnnx),
@@ -323,6 +327,13 @@ pub fn list_available_providers() -> Vec<STTProviderInfo> {
                 "sv-SE".to_string(),
                 "vi-VN".to_string(),
             ],
+        },
+        STTProviderInfo {
+            provider_type: super::qwen_livetranslate::ID.to_string(),
+            name: "Qwen3.8 LiveTranslate".to_string(),
+            requires_api_key: true,
+            is_local: false,
+            supported_languages: vec!["auto".to_string()],
         },
         STTProviderInfo {
             provider_type: "deepgram".to_string(),

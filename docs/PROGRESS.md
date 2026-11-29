@@ -98,3 +98,30 @@ No paid API calls were made. No build or hardware success is claimed.
 
 Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSocket tests. Do not make a paid live request until the user explicitly starts a provider connection test.
 
+## 2026-11-30 — Qwen LiveTranslate vertical slice
+
+### Completed
+
+- Added the `qwen_livetranslate` STT/translation provider for `qwen3.8-livetranslate-flash-realtime`.
+- Added Alibaba Cloud realtime WebSocket authentication, session configuration, 16 kHz mono PCM/Base64 audio frames, graceful `session.finish`, and source-language auto-detection.
+- Correlated Qwen source transcript item IDs with translated response item IDs, including out-of-order translation deltas.
+- Routed Qwen's source transcript and translation to the same public segment ID and bypassed the generic line accumulator so the pair cannot drift apart.
+- Marked Qwen segments as already translated so the normal translation hook does not send them to a second provider or incur duplicate cost.
+- Added Qwen API Key and Alibaba Cloud Bailian Workspace ID settings. The API key is write-only from the frontend and both values use the existing Windows credential manager.
+- Added the provider to both per-party audio selectors and Auto language detection.
+
+### Verification
+
+- Qwen protocol harness: **PASS, 5/5 tests**. Covered session configuration, source/translation correlation, translation-before-source buffering, translation-before-association buffering, and keeping credentials out of the URL.
+- `git diff --check`: **PASS** after removing an accidental large formatting-only diff.
+- No paid Qwen request was made and no secret was printed or written into the repository.
+- Full Rust workspace check: **blocked before application compilation by existing `whisper-rs-sys` native build failures**. MSVC first failed with `D8037`; the Ninja/clang-cl fallback reached whisper.cpp but failed because its C++ exceptions were disabled. The isolated Qwen module compiled and tested successfully.
+- Frontend TypeScript build in the Codex execution process: **blocked by Node 24 CSPRNG initialization assertion**. The same installed Node works in the user's interactive PowerShell.
+
+### Next actions
+
+1. Run the frontend build and application from the user's interactive PowerShell.
+2. Enter the Qwen API Key and Bailian Workspace ID in Settings → Speech-to-Text.
+3. Select `Qwen3.8 实时翻译` for the remote `Them` channel and perform one short, explicitly authorized live call test.
+4. After Qwen is verified, implement the DeepSeek advisory/RAG orchestration slice.
+
