@@ -1,0 +1,344 @@
+// Footer chip for the active subscription CLI agent (Claude, Antigravity, Codex): a status dot, the live
+// session's state during a meeting, and a hover card with login state, model,
+// effort and thinking per tier, and the meeting's usage and response times.
+// Rendered by ServiceStatusBar in both windows.
+
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { AnchoredBox } from "../ui/Popover";
+import { ChevronUp } from "lucide-react";
+import { ProviderLogo } from "./icons/ProviderLogos";
+import { useAgentStore } from "../stores/agentStore";
+import { useConfigStore } from "../stores/configStore";
+import { useMeetingAgentUsage } from "../hooks/useMeetingAgentUsage";
+import {
+  NPM_ONLY_NOTE,
+  apiBilledNoteFor,
+  avgFirstTokenMs,
+  avgLatencyMs,
+  formatAgo,
+  formatCostEstimate,
+  formatDuration,
+  formatTokenUsage,
+  isApiBilled,
+  isOutdated,
+  isRateLimited,
+  outdatedLine,
+  outdatedNote,
+} from "../lib/agentUsage";
+import { cliAgentInfo, cliTierLabel } from "../lib/cliAgents";
+import type {
+  AgentSessionStatus,
+  ClaudeCliConfig,
+  ClaudeCliStatus,
+  ClaudeModelInfo,
+  CliAgentKind,
+  SessionUsage,
+} from "../lib/types";
+
+export type AgentChipState = "idle" | "starting" | "ready" | "busy" | "error" | "limited" | "attention";
+
+// Color carries the state: green ready, amber starting / busy / needs the
+// user / limit hit, red error, neutral unknown. Only starting and busy pulse.
+const STATE_STYLE: Record<AgentChipState, { dot: string; pill: string; pulse: boolean }> = {
+  ready: { dot: "bg-success", pill: "bg-success/10 border border-success/20", pulse: false },
+  starting: { dot: "bg-warning", pill: "bg-warning/10 border border-warning/20", pulse: true },
+  busy: { dot: "bg-warning", pill: "bg-warning/10 border border-warning/20", pulse: true },
+  limited: { dot: "bg-warning", pill: "bg-warning/10 border border-warning/20", pulse: false },
+  attention: { dot: "bg-warning", pill: "bg-warning/10 border border-warning/20", pulse: false },
+  error: { dot: "bg-destructive", pill: "bg-destructive/10 border border-destructive/20", pulse: false },
+  idle: { dot: "bg-muted-foreground/30", pill: "bg-secondary/30 border border-transparent", pulse: false },
+};
+
+const SESSION_STATE_LABEL: Record<AgentSessionStatus["state"], string> = {
+  starting: "starting",
+  ready: "ready",
+  busy: "answering",
+  error: "error",
+  closed: "closed",
+};
+
+function sessionState(sessions: AgentSessionStatus[]): { state: AgentChipState; label: string } {
+  // A with-sources session that failed to start is reported on the sources
+  // pills; the plain session still answers, so the chip stays as it was.
+  const errors = sessions.filter((s) => s.state === "error" && !s.with_sources);
+  if (errors.length > 0) {
+    // A real fault outranks a limit on the other tier.
+    return errors.every(isRateLimited)
+      ? { state: "limited", label: "Usage limit" }
+      : { state: "error", label: "Session error" };
+  }
+  if (sessions.some((s) => s.state === "busy")) return { state: "busy", label: "Thinking…" };
+  if (sessions.some((s) => s.state === "starting")) return { state: "starting", label: "Starting…" };
+  return { state: "ready", label: "Session ready" };
+}
+
+function providerState(
+  status: ClaudeCliStatus | undefined,
+  statusError: string | undefined,
+): { state: AgentChipState; label: string } {
+  if (!status) return { state: "idle", label: statusError ? "" : "Checking…" };
+  if (!status.installed) return { state: "attention", label: status.npm_only ? "Needs native install" : "Not installed" };
+  if (isOutdated(status)) return { state: "attention", label: "Needs update" };
+  if (!status.auth) return { state: "idle", label: "" };
+  if (!status.auth.logged_in) return { state: "attention", label: "Not logged in" };
+  // Usable, but never green: it doesn't use the subscription.
+  if (isApiBilled(status)) return { state: "attention", label: "API account" };
+  return { state: "ready", label: "Ready" };
+}
+
+function providerNote(kind: CliAgentKind, status: ClaudeCliStatus | undefined): string {
+  const product = kind === "claude_cli" ? "Claude Code" : cliAgentInfo(kind).name;
+  if (status && !status.installed) return status.npm_only ? NPM_ONLY_NOTE : `${product} is not installed on this PC`;
+  if (isOutdated(status)) return `${outdatedLine(status)}. ${outdatedNote(status)}`;
+  if (status?.auth && !status.auth.logged_in) return "Not logged in — sign in from Settings";
+  return "";
+}
+
+/** "Signed in · Max plan" / "Not logged in" / "" when unknown. */
+function loginLine(status: ClaudeCliStatus | undefined): string {
+  if (!status?.installed || !status.auth) return "";
+  if (!status.auth.logged_in) return "Not logged in";
+  const plan = status.auth.subscription_type;
+  return plan ? `Signed in · ${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan` : "Signed in";
+}
+
+interface TierRow {
+  tier: "Fast" | "Deep";
+  label: string;
+  thinking: boolean;
+  state: AgentSessionStatus["state"] | null;
+}
+
+function tierRows(
+  kind: CliAgentKind,
+  sessions: AgentSessionStatus[],
+  cfg: ClaudeCliConfig,
+  models?: ClaudeModelInfo[],
+): TierRow[] {
+  return (["fast", "deep"] as const).map((tier) => {
+    const s = sessions.find((x) => x.tier === tier && !x.with_sources) ?? sessions.find((x) => x.tier === tier);
+    const effort = tier === "fast" ? cfg.fast_effort : cfg.deep_effort;
+    const model = s?.model ?? (tier === "fast" ? cfg.fast_model : cfg.deep_model);
+    return {
+      tier: tier === "fast" ? "Fast" : "Deep",
+      label: cliTierLabel(kind, model, effort, models),
+      thinking: tier === "fast" ? cfg.fast_thinking : cfg.deep_thinking,
+      state: s?.state ?? null,
+    };
+  });
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right tabular-nums text-foreground/90">{children}</dd>
+    </div>
+  );
+}
+
+function HoverCard({
+  id,
+  kind,
+  sessions,
+  usage,
+  cfg,
+  status,
+  note,
+  apiBilled,
+  models,
+}: {
+  id: string;
+  kind: CliAgentKind;
+  sessions: AgentSessionStatus[];
+  usage: SessionUsage;
+  cfg: ClaudeCliConfig;
+  status: ClaudeCliStatus | undefined;
+  note: string;
+  apiBilled: boolean;
+  models?: ClaudeModelInfo[];
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const inSession = sessions.length > 0;
+  const login = loginLine(status);
+  // A Claude that is too old fails every session the same way: the update note says more.
+  const detail = isOutdated(status) ? undefined : sessions.find((s) => s.state === "error" && s.detail)?.detail;
+  const avg = avgLatencyMs(usage);
+  const avgFirst = avgFirstTokenMs(usage);
+  const agent = cliAgentInfo(kind);
+
+  return (
+    <AnchoredBox
+      id={id}
+      role="tooltip"
+      data-testid="agent-hover-card"
+      className="w-72 rounded-xl border border-border/40 bg-popover p-3 text-meta shadow-lg"
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-xs font-semibold text-foreground">
+          {apiBilled ? `${agent.name} (API account)` : `${agent.name} (subscription)`}
+        </span>
+        {login && <span className="truncate text-muted-foreground">{login}</span>}
+      </div>
+      {apiBilled && <p className="mt-1 text-warning">{apiBilledNoteFor(agent.name)}</p>}
+
+      <dl className="mt-2.5 space-y-1">
+        {tierRows(kind, sessions, cfg, models).map((row) => (
+          <Row key={row.tier} label={row.tier}>
+            {row.label}
+            {agent.supportsThinking && <> · thinking {row.thinking ? "on" : "off"}</>}
+            {row.state && <span className="text-muted-foreground"> · {SESSION_STATE_LABEL[row.state]}</span>}
+          </Row>
+        ))}
+      </dl>
+
+      {inSession && (
+        <dl className="mt-2.5 space-y-1 border-t border-border/30 pt-2.5">
+          <Row label="Requests this meeting">{usage.requests}</Row>
+          {usage.requests > 0 && usage.last_request_at_ms > 0 && (
+            <Row label="Last request">
+              {formatAgo(usage.last_request_at_ms, Math.max(now, usage.last_request_at_ms))} ·{" "}
+              {formatDuration(usage.last_latency_ms)}
+            </Row>
+          )}
+          {avg != null && (
+            <Row label="Average response">
+              {formatDuration(avg)}
+              {avgFirst != null && (
+                <span className="text-muted-foreground"> · first words {formatDuration(avgFirst)}</span>
+              )}
+            </Row>
+          )}
+          <Row label="Tokens">{formatTokenUsage(usage)}</Row>
+          <p className="pt-0.5 text-muted-foreground">{formatCostEstimate(usage, apiBilled)}</p>
+        </dl>
+      )}
+
+      {(detail || note) && (
+        <p className={`mt-2.5 border-t border-border/30 pt-2.5 ${detail ? "text-destructive" : "text-muted-foreground"}`}>
+          {detail ?? note}
+        </p>
+      )}
+    </AnchoredBox>
+  );
+}
+
+export function AgentStatusChip({
+  kind = "claude_cli",
+  compact = false,
+  onClick,
+  pickerOpen = false,
+}: {
+  /** The CLI agent in use. */
+  kind?: CliAgentKind;
+  compact?: boolean;
+  onClick?: () => void;
+  pickerOpen?: boolean;
+}) {
+  const agent = cliAgentInfo(kind);
+  const status = useAgentStore((s) => s.statuses[kind]);
+  const statusError = useAgentStore((s) => s.statusErrors[kind]);
+  const cfg = useConfigStore((s) => s.cliAgentConfigs[kind]);
+  const agentModels = useConfigStore((s) => s.cliAgentModels[kind]);
+  const { sessions, usage } = useMeetingAgentUsage();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const cardId = useId();
+
+  // Session updates only arrive once the store has subscribed (per window).
+  useEffect(() => {
+    const store = useAgentStore.getState();
+    store.init();
+    if (!store.statuses[kind]) void store.refreshStatus(kind);
+  }, [kind]);
+
+  // Closed sessions are dropped from the store, so any session here is open.
+  const inSession = sessions.length > 0;
+  const apiBilled = isApiBilled(status);
+  // Too old to start: its failed sessions only repeat it, so the update need leads.
+  const chip = inSession && !isOutdated(status) ? sessionState(sessions) : providerState(status, statusError);
+  // An API-billed login is never shown green, in a session or not.
+  const state: AgentChipState = apiBilled && chip.state === "ready" ? "attention" : chip.state;
+  const label = chip.label;
+  const style = STATE_STYLE[state];
+  // The picker replaces the card while it is open.
+  const cardOpen = (hovered || focused) && !dismissed && !pickerOpen;
+  const Chip = onClick ? "button" : "div";
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setDismissed(false);
+      }}
+    >
+      <Chip
+        {...(onClick ? { type: "button" as const, "aria-haspopup": "dialog" as const } : { tabIndex: 0 })}
+        data-testid="agent-status-chip"
+        aria-label={`AI provider: ${agent.name}${label ? `, ${label}` : ""}`}
+        aria-describedby={cardOpen ? cardId : undefined}
+        aria-expanded={onClick ? pickerOpen : undefined}
+        className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-left transition-colors duration-200 ui-focus ${style.pill} ${
+          onClick ? "cursor-pointer hover:brightness-110" : ""
+        }`}
+        onClick={onClick}
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          setFocused(false);
+          setDismissed(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setDismissed(true);
+        }}
+      >
+        <span className="relative flex h-2 w-2 shrink-0">
+          {style.pulse && (
+            <span className={`absolute inline-flex h-full w-full animate-pulse rounded-full ${style.dot} opacity-40`} />
+          )}
+          <span
+            data-testid="agent-status-dot"
+            data-state={state}
+            className={`relative inline-flex h-2 w-2 rounded-full transition-colors duration-200 ${style.dot}`}
+          />
+        </span>
+        <ProviderLogo id={agent.logo} className={`h-3.5 w-3.5 shrink-0 ${state === "idle" ? "opacity-50" : ""}`} />
+        <span className="flex min-w-0 items-center gap-1">
+          {!compact && <span className="text-xs font-medium text-foreground/90">{agent.name}</span>}
+          {label && (
+            <span className={`truncate ${compact ? "text-xs font-medium text-foreground/90" : "text-meta text-foreground/60"}`}>
+              {label}
+            </span>
+          )}
+        </span>
+        {onClick && (
+          <ChevronUp
+            className={`h-2.5 w-2.5 shrink-0 transition-all duration-200 ${
+              pickerOpen ? "rotate-0 text-foreground/60" : "rotate-180 text-muted-foreground/50"
+            }`}
+          />
+        )}
+      </Chip>
+      {cardOpen && (
+        <HoverCard
+          id={cardId}
+          kind={kind}
+          sessions={sessions}
+          usage={usage}
+          cfg={cfg}
+          status={status}
+          note={inSession && !isOutdated(status) ? "" : providerNote(kind, status)}
+          apiBilled={apiBilled}
+          models={agentModels}
+        />
+      )}
+    </div>
+  );
+}
