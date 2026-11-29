@@ -52,6 +52,7 @@ import {
   Info,
 } from "lucide-react";
 import { BUILT_IN_PRESETS, type MeetingPreset, applyPreset } from "./presets";
+import { evaluatePhoneLinkGate } from "./phoneLinkGate";
 
 // STT provider options — whisper_cpp excluded (batch-only, not for live STT)
 const STT_OPTIONS: {
@@ -388,6 +389,13 @@ export function MeetingAudioSettings() {
     ...devices.inputs.map((d) => ({ device: d, group: "Microphones" })),
     ...devices.outputs.map((d) => ({ device: d, group: "Speakers / Output" })),
   ];
+  const selectedOutput = devices.outputs.find((device) => device.id === config.them.device_id) ?? null;
+  const phoneLinkGate = evaluatePhoneLinkGate(
+    sessions,
+    selectedOutput?.name ?? null,
+    deviceLevels[config.you.device_id] ?? 0,
+    deviceLevels[config.them.device_id] ?? 0,
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -428,6 +436,38 @@ export function MeetingAudioSettings() {
             ))}
           </select>
         </label>
+      </div>
+
+      {/* Phone Link is a hardware validation gate for TradeCall AI. These checks
+          are deliberately diagnostic only: a human still confirms channel
+          separation, intelligibility, echo and stability during a test call. */}
+      <div className="rounded-xl border border-sky-500/25 bg-sky-500/5 px-4 py-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-foreground">Phone Link 通话音频验证</p>
+            <p className="mt-1 text-meta text-muted-foreground/80">
+              请在测试电话接通后刷新 Audio Sessions。全部自动检查通过后，仍需人工确认双方声音没有串音、重复或中断。
+            </p>
+          </div>
+          <span className={`shrink-0 rounded-full px-2 py-1 text-meta font-semibold ${
+            phoneLinkGate.readyForManualCallTest
+              ? "bg-success/10 text-success"
+              : "bg-warning/10 text-warning"
+          }`}>
+            {phoneLinkGate.readyForManualCallTest ? "可开始人工验证" : "等待通话信号"}
+          </span>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <GateCheck ok={phoneLinkGate.sessionDetected} label="检测到活动的 Phone Link 音频会话" />
+          <GateCheck ok={phoneLinkGate.outputMatched} label="Phone Link 输出与 Them 设备一致" />
+          <GateCheck ok={phoneLinkGate.microphoneSignal} label="You 麦克风检测到声音" />
+          <GateCheck ok={phoneLinkGate.remoteSignal} label="Them 回环设备检测到远端声音" />
+        </div>
+        {phoneLinkGate.activeSession && (
+          <p className="mt-2 text-meta text-muted-foreground/70">
+            会话：{phoneLinkGate.activeSession.display_name || phoneLinkGate.activeSession.process_name} · 输出：{phoneLinkGate.activeSession.device_name}
+          </p>
+        )}
       </div>
 
       {sttLanguage === AUTO_STT_LANGUAGE && (
@@ -699,6 +739,16 @@ export function MeetingAudioSettings() {
           In <span className="text-purple-400 font-medium">in-person meetings</span>, both sources share the room microphone and speaker diarization separates voices.
         </p>
       </div>
+    </div>
+  );
+}
+
+function GateCheck({ ok, label }: { ok: boolean; label: string }) {
+  const Icon = ok ? CheckCircle : AlertTriangle;
+  return (
+    <div className="flex items-center gap-2 rounded-lg border border-border/20 bg-background/30 px-3 py-2">
+      <Icon className={`h-3.5 w-3.5 shrink-0 ${ok ? "text-success" : "text-warning"}`} />
+      <span className="text-xs text-foreground/85">{label}</span>
     </div>
   );
 }

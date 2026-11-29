@@ -103,5 +103,7 @@ Follow-up:
 
 ## 8. Current result
 
-**BLOCKED — not executed.** The upstream project could not be built in the current environment because Node.js is below the required version, Rust is unavailable, and dependency download failed through the local proxy. No claim of Phone Link audio success has been made.
+**PASS — basic routing gate, user-observed 2026-11-30.** Phone Link successfully connected the Android ordinary mobile call to the PC. TradeCall received the selected microphone and remote-output channels, and the user reported no problem during the basic check. This validates endpoint loopback as the Phase 2 starting point; process-specific loopback is not currently required.
+
+The extended matrix (incoming versus outgoing, device switching, reconnect, speaker echo and a 60-minute call) is still pending and must be completed before a production release. The current result does not claim measured latency, long-duration stability or compatibility with every Bluetooth route.
 

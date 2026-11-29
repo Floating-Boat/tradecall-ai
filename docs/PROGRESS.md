@@ -66,3 +66,35 @@ No paid API calls were made. No build or hardware success is claimed.
 3. Run the Phone Link test plan with a consenting test caller.
 4. Decide whether endpoint loopback is sufficient before implementing any new audio capture path.
 
+## 2026-11-29 — Build recovery and Phone Link gate instrumentation
+
+### Completed
+
+- Installed and manually verified Node.js `v24.22.3`, npm `11.19.1`, Rust `1.100.1`, Cargo `1.100.1`, Visual Studio 2022 C++ tools and LLVM/libclang.
+- Built and launched the upstream Tauri application on the target Windows PC. The first-run NexQ UI was observed running.
+- Confirmed `libclang.dll` at `E:\VS2022\VC\Tools\Llvm\x64\bin\libclang.dll` and documented the required `LIBCLANG_PATH` setup.
+- Added a Phone Link audio gate card to Meeting Audio settings. It detects known Phone Link session names, checks the selected remote endpoint, and reports signal presence on both selected channels.
+- Added deterministic unit tests for the Phone Link gate classifier and readiness rules.
+- Added `docs/PROJECT_OVERVIEW.md` and `docs/DECISIONS.md`.
+
+### Files changed
+
+- `src/settings/MeetingAudioSettings.tsx`
+- `src/settings/phoneLinkGate.ts`
+- `src/settings/phoneLinkGate.test.ts`
+- `docs/PROJECT_OVERVIEW.md`
+- `docs/DECISIONS.md`
+- `docs/PHONE_AUDIO_TEST.md`
+- `docs/PROGRESS.md`
+
+### Verification status
+
+- Application launch: **PASS**, observed by the user.
+- Frontend build and new unit test in the Codex execution process: **not run** because Node 24 aborts there during crypto initialization; the same Node installation works in the user's interactive PowerShell.
+- Real Phone Link call: **PASS for the Phase 1 routing gate, user-observed on 2026-11-30**. Phone Link carried the ordinary mobile call to the PC, TradeCall received both selected channels, and the user reported no duplication, cross-talk or interruption during the check. Long-duration and fault-matrix cases remain pending.
+- No paid API calls were made and no token was stored in the repository.
+
+### Next action
+
+Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSocket tests. Do not make a paid live request until the user explicitly starts a provider connection test.
+
