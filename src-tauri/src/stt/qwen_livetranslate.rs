@@ -11,10 +11,12 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::HeaderValue;
 use tokio_tungstenite::tungstenite::Message;
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
 use crate::audio::AudioChunk;
 use crate::stt::provider::{STTProvider, STTProviderType, TranscriptResult};
@@ -23,6 +25,7 @@ pub const ID: &str = "qwen_livetranslate";
 pub const WORKSPACE_KEY: &str = "qwen_livetranslate_workspace";
 pub const MODEL: &str = "qwen3.8-livetranslate-flash-realtime";
 const DEFAULT_TARGET_LANGUAGE: &str = "zh";
+type QwenSocket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InlineTranslation {
@@ -230,13 +233,34 @@ fn session_update(target_language: &str) -> Value {
     json!({
         "type": "session.update",
         "session": {
-            "input_audio_format": "pcm16",
-            "input_audio_transcription": { "model": MODEL },
-            "turn_detection": { "type": "speaker_detection" },
             "translation": { "language": target_language },
             "output_modalities": ["text"]
         }
     })
+}
+
+async fn wait_for_server_event(socket: &mut QwenSocket, expected: &str) -> Result<(), String> {
+    while let Some(frame) = socket.next().await {
+        match frame.map_err(|error| error.to_string())? {
+            Message::Text(text) => {
+                let event: Value = serde_json::from_str(&text)
+                    .map_err(|error| format!("Invalid Qwen handshake event: {error}"))?;
+                let kind = event
+                    .get("type")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                if kind == expected {
+                    return Ok(());
+                }
+                if kind == "error" || event.get("code").is_some() {
+                    return Err(format!("Qwen handshake failed: {event}"));
+                }
+            }
+            Message::Close(_) => return Err(format!("Qwen closed before {expected}")),
+            _ => {}
+        }
+    }
+    Err(format!("Qwen connection ended before {expected}"))
 }
 
 enum WriterCommand {
@@ -306,16 +330,31 @@ impl STTProvider for QwenLiveTranslateSTT {
             "Authorization",
             HeaderValue::from_str(&format!("Bearer {}", self.api_key))?,
         );
-        let (socket, _) = tokio::time::timeout(
+        let (mut socket, _) = tokio::time::timeout(
             Duration::from_secs(15),
             tokio_tungstenite::connect_async(request),
         )
         .await??;
+        tokio::time::timeout(
+            Duration::from_secs(15),
+            wait_for_server_event(&mut socket, "session.created"),
+        )
+        .await
+        .map_err(|_| std::io::Error::other("Timed out waiting for Qwen session.created"))?
+        .map_err(std::io::Error::other)?;
+        socket
+            .send(Message::Text(
+                session_update(&self.target_language).to_string().into(),
+            ))
+            .await?;
+        tokio::time::timeout(
+            Duration::from_secs(15),
+            wait_for_server_event(&mut socket, "session.updated"),
+        )
+        .await
+        .map_err(|_| std::io::Error::other("Timed out waiting for Qwen session.updated"))?
+        .map_err(std::io::Error::other)?;
         let (mut sink, mut stream) = socket.split();
-        sink.send(Message::Text(
-            session_update(&self.target_language).to_string().into(),
-        ))
-        .await?;
 
         let (writer_tx, mut writer_rx) = mpsc::channel(256);
         self.writer_task = Some(tokio::spawn(async move {
@@ -413,14 +452,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn session_uses_text_only_translation_and_speaker_detection() {
+    fn session_uses_qwen38_text_only_translation_fields() {
         let update = session_update("zh");
         assert_eq!(update["session"]["translation"]["language"], "zh");
         assert_eq!(update["session"]["output_modalities"], json!(["text"]));
-        assert_eq!(
-            update["session"]["turn_detection"]["type"],
-            "speaker_detection"
-        );
+        assert!(update["session"].get("input_audio_format").is_none());
+        assert!(update["session"].get("turn_detection").is_none());
     }
 
     #[test]
