@@ -318,6 +318,7 @@ export type LLMProviderType =
   | "ollama"
   | "lm_studio"
   | "openai"
+  | "deepseek"
   | "anthropic"
   | "groq"
   | "gemini"

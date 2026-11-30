@@ -23,7 +23,7 @@ export const BAR_ICONS_BELOW = 940;
 /** "Online, team meeting": what Start will use, said under the button. */
 export function startHint(remembered: { audioMode: string; scenario: string } | null, workspace: WorkspaceSummary): string {
   if (remembered) {
-    const mode = remembered.audioMode === "online" ? "Online" : "In person";
+    const mode = remembered.audioMode === "online" ? "在线通话" : "现场通话";
     const scenario = (workspace.default_scenario ?? remembered.scenario).replace(/^custom_.*/, "custom scenario").replace(/_/g, " ");
     return `${mode}, ${scenario}`;
   }
@@ -35,7 +35,7 @@ function StartButton({ starting, onStart, small }: { starting: boolean; onStart:
   return (
     <Button variant="primary" size={small ? "md" : "lg"} onClick={onStart} disabled={starting} aria-busy={starting}>
       {starting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Play className="h-4 w-4" fill="currentColor" aria-hidden="true" />}
-      {starting ? "Starting" : "Start meeting"}
+      {starting ? "正在启动" : "开始通话"}
     </Button>
   );
 }
@@ -146,7 +146,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
       {p.live && (
         <span className="ui-meta inline-flex items-center gap-1.5 px-1 text-success">
           <Radio className="h-3 w-3" aria-hidden="true" />
-          {iconsOnly ? <span className="sr-only">Live</span> : "Live"}
+          {iconsOnly ? <span className="sr-only">通话中</span> : "通话中"}
         </span>
       )}
       {iconsOnly ? (
@@ -158,7 +158,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
       ) : (
         <Button variant="ghost" onClick={p.onEdit}>
           <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-          Edit workspace
+          编辑工作区
         </Button>
       )}
       {p.showLibraryToggle &&
@@ -171,7 +171,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
         ) : (
           <Button variant="ghost" onClick={p.onToggleLibrary}>
             <Library className="h-3.5 w-3.5" aria-hidden="true" />
-            Library
+            资料库
           </Button>
         ))}
     </div>
@@ -182,7 +182,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
   const count = (
     <Tooltip content="Each bar is one meeting, as long as it ran.">
       <span tabIndex={0} className="ui-meta inline-block rounded text-muted-foreground outline-none ui-focus ui-focus-sm">
-        {p.total} {p.total === 1 ? "meeting" : "meetings"}
+        {p.total} 次通话
       </span>
     </Tooltip>
   );
@@ -245,19 +245,19 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
               <MeetingWave meetings={p.wave} hue={workspace.color} onOpen={open} height={30} />
               <Tooltip content="Each bar is one meeting, as long as it ran.">
                 <span tabIndex={0} className="ui-meta mt-1 inline-block rounded text-muted-foreground outline-none ui-focus ui-focus-sm">
-                  {p.total} {p.total === 1 ? "meeting" : "meetings"}
+                  {p.total} 次通话
                 </span>
               </Tooltip>
             </>
           ) : (
-            <p className="ui-meta text-muted-foreground">No meetings yet. Each one you hold here becomes a bar.</p>
+            <p className="ui-meta text-muted-foreground">尚无通话记录。每次通话都会显示在这里。</p>
           )}
         </div>
         {tools}
       </div>
       {p.unavailable && (
         <p className="ui-meta mt-3 rounded-lg bg-accent px-3 py-2 text-foreground" role="note">
-          Workspaces aren't available right now. Everything is in General, and NexQ works as before.
+          工作区暂时不可用，所有内容将保存在“常规”中，其他功能不受影响。
         </p>
       )}
     </div>

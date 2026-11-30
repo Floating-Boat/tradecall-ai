@@ -71,7 +71,7 @@ describe("ModelField", () => {
 
 describe("providers that cannot run a chat model", () => {
   it("knows which providers are LLM providers", () => {
-    for (const p of ["openai", "anthropic", "groq", "gemini", "openrouter", "ollama", "lm_studio"]) expect(isLlmApiProvider(p), p).toBe(true);
+    for (const p of ["openai", "deepseek", "anthropic", "groq", "gemini", "openrouter", "ollama", "lm_studio"]) expect(isLlmApiProvider(p), p).toBe(true);
     for (const p of ["deepgram", "assemblyai", "whisper_api", "azure_speech", "claude_cli", "custom", ""]) expect(isLlmApiProvider(p), p).toBe(false);
   });
 

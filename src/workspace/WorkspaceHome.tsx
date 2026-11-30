@@ -119,8 +119,8 @@ export function WorkspaceHome({
     <div ref={box} className="relative flex h-full min-h-0 flex-col" data-shell-mode={mode}>
       {noteVisible && (
         <div role="note" className="ui-body flex items-center justify-between gap-3 border-b border-border bg-accent/50 px-6 py-2 text-foreground">
-          <span>Your meetings and files are in General. New workspaces keep their own.</span>
-          <IconButton onClick={dismissNote} aria-label="Dismiss this note">
+          <span>现有通话和文件位于“常规”工作区，新工作区会分别保存自己的内容。</span>
+          <IconButton onClick={dismissNote} aria-label="关闭提示">
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </IconButton>
         </div>
@@ -136,11 +136,11 @@ export function WorkspaceHome({
           />
         </aside>
         {!narrow && (
-          <ResizeHandle label="Resize the workspace list" value={railWidth} min={RAIL_MIN} max={RAIL_MAX} fallback={RAIL_DEFAULT} grow={1} onChange={setRailWidth} />
+          <ResizeHandle label="调整工作区列表宽度" value={railWidth} min={RAIL_MIN} max={RAIL_MAX} fallback={RAIL_DEFAULT} grow={1} onChange={setRailWidth} />
         )}
         {narrow && <div className="w-px shrink-0 bg-border" aria-hidden="true" />}
 
-        <main id="region-main" data-region tabIndex={-1} aria-label="Chat and meeting" className="min-h-0 min-w-0 flex-1 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60">
+        <main id="region-main" data-region tabIndex={-1} aria-label="AI 对话与通话" className="min-h-0 min-w-0 flex-1 overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60">
           {view === "unfiled" ? (
             <UnfiledMeetings onOpenMeeting={onOpenMeeting} />
           ) : view === "all" ? (
@@ -166,7 +166,7 @@ export function WorkspaceHome({
         {mode === "wide" && view === "home" && (
           <>
             <ResizeHandle label="Resize the library" value={libraryWidth} min={LIBRARY_MIN} max={LIBRARY_MAX} fallback={LIBRARY_DEFAULT} grow={-1} onChange={setLibraryWidth} />
-            <aside id="region-library" data-region tabIndex={-1} style={{ width: libraryWidth }} className="shrink-0 bg-card/40 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60" aria-label="Library">
+            <aside id="region-library" data-region tabIndex={-1} style={{ width: libraryWidth }} className="shrink-0 bg-card/40 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60" aria-label="资料库">
               <LibraryPanel workspaceId={open.id} />
             </aside>
           </>
@@ -174,14 +174,14 @@ export function WorkspaceHome({
       </div>
 
       {mode !== "wide" && (
-        <SlideOver open={sheetOpen && view === "home"} onClose={() => setSheetOpen(false)} title={`Library of ${open.name}`}>
+        <SlideOver open={sheetOpen && view === "home"} onClose={() => setSheetOpen(false)} title={`${open.name} 的资料库`}>
           <div className="-mx-5 -my-3 h-[calc(100vh-7rem)]">
             <LibraryPanel workspaceId={open.id} inSheet />
           </div>
         </SlideOver>
       )}
       {narrow && (
-        <SlideOver side="left" open={meetingsSheet} onClose={() => setMeetingsSheet(false)} title={`Meetings in ${open.name}`}>
+        <SlideOver side="left" open={meetingsSheet} onClose={() => setMeetingsSheet(false)} title={`${open.name} 的通话记录`}>
           <div className="-mx-5 -my-3 flex h-[calc(100vh-7rem)] flex-col">
             <MeetingList
               workspace={open}
@@ -205,8 +205,8 @@ export function WorkspaceHome({
           className="pointer-events-none absolute inset-2 z-40 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary bg-background/85"
         >
           <FilePlus2 className="h-6 w-6 text-primary" aria-hidden="true" />
-          <p className="ui-section text-foreground">Drop to add to {open.name}</p>
-          <p className="ui-meta text-muted-foreground">PDF, text, Markdown or Word files</p>
+          <p className="ui-section text-foreground">拖放文件以添加到 {open.name}</p>
+          <p className="ui-meta text-muted-foreground">支持 PDF、文本、Markdown 或 Word 文件</p>
         </div>
       )}
     </div>

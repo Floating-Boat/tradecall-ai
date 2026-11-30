@@ -70,7 +70,7 @@ export const DEFAULT_CLI_AGENT_CONFIGS: Record<CliAgentKind, ClaudeCliConfig> = 
  * fallback is built from the provider type alone and custom needs its URL.
  */
 export const CLI_FALLBACK_PROVIDERS: LLMProviderType[] = [
-  "ollama", "lm_studio", "openai", "anthropic", "groq", "gemini", "openrouter",
+  "ollama", "lm_studio", "deepseek", "openai", "anthropic", "groq", "gemini", "openrouter",
 ];
 
 function isFallbackCandidate(provider: string): boolean {

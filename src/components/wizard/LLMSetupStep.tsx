@@ -55,11 +55,18 @@ interface ProviderCard {
 
 const CLOUD_PROVIDERS: ProviderCard[] = [
   {
+    type: "deepseek",
+    label: "DeepSeek",
+    description: "实时生成通话回复建议",
+    icon: <Sparkles className="h-5 w-5" />,
+    recommended: true,
+    requiresKey: true,
+  },
+  {
     type: "anthropic",
     label: "Anthropic",
     description: "Claude Sonnet, Opus, Haiku",
     icon: <Brain className="h-5 w-5" />,
-    recommended: true,
     requiresKey: true,
   },
   {
@@ -124,7 +131,7 @@ export function LLMSetupStep({
     }
   }, [selectedProvider]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const requiresApiKey = ["openai", "anthropic", "groq", "gemini", "openrouter"].includes(
+  const requiresApiKey = ["openai", "deepseek", "anthropic", "groq", "gemini", "openrouter"].includes(
     selectedProvider
   );
   const isCliProvider = isCliAgent(selectedProvider);
@@ -143,7 +150,7 @@ export function LLMSetupStep({
       await activateLLMProvider(selectedProvider);
     } catch (err) {
       setConnectionStatus("error");
-      setConnectionMessage(err instanceof Error ? err.message : `Couldn't switch to ${cliAgentInfo(selectedProvider).name}`);
+      setConnectionMessage(err instanceof Error ? err.message : `无法切换到 ${cliAgentInfo(selectedProvider).name}`);
     }
   }
 
@@ -191,15 +198,15 @@ export function LLMSetupStep({
       const success = await testLLMConnection(configJson);
       if (success) {
         setConnectionStatus("success");
-        setConnectionMessage("Connected successfully");
+        setConnectionMessage("连接成功");
       } else {
         setConnectionStatus("error");
-        setConnectionMessage("Connection failed");
+        setConnectionMessage("连接失败");
       }
     } catch (err) {
       setConnectionStatus("error");
       setConnectionMessage(
-        err instanceof Error ? err.message : "Connection failed"
+        err instanceof Error ? err.message : "连接失败"
       );
     }
   }
@@ -211,7 +218,7 @@ export function LLMSetupStep({
       await activateLLMProvider(selectedProvider, { model: modelId, providerConfig: buildProviderConfig() });
     } catch (err) {
       setConnectionStatus("error");
-      setConnectionMessage(err instanceof Error ? err.message : "Couldn't switch provider");
+      setConnectionMessage(err instanceof Error ? err.message : "无法切换 AI 服务");
     }
   }
 
@@ -230,9 +237,9 @@ export function LLMSetupStep({
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 shadow-md shadow-primary/10">
           <Brain className="h-7 w-7 text-primary" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground">LLM Configuration</h2>
+        <h2 className="text-2xl font-bold text-foreground">AI 模型设置</h2>
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Choose an AI model to power your meeting assistant.
+          选择用于生成实时回复建议的 AI 模型。
         </p>
       </div>
 
@@ -243,15 +250,15 @@ export function LLMSetupStep({
             <div className="flex items-center gap-2">
               <Server className="h-4 w-4 text-success" />
               <p className="text-sm font-medium text-success">
-                Local LLM Detected
+                已检测到本地大模型
               </p>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {ollamaRunning &&
-                `Ollama is running with ${ollamaModels.length} model${ollamaModels.length !== 1 ? "s" : ""}. `}
+                `Ollama 正在运行，可用模型 ${ollamaModels.length} 个。`}
               {lmStudioRunning &&
-                `LM Studio is running with ${lmStudioModels.length} model${lmStudioModels.length !== 1 ? "s" : ""}. `}
-              Your data stays on your machine.
+                `LM Studio 正在运行，可用模型 ${lmStudioModels.length} 个。`}
+              数据保留在本机。
             </p>
           </div>
         )}
@@ -260,13 +267,13 @@ export function LLMSetupStep({
         {hasLocalLLM && (
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Local Providers
+              本地模型服务
             </p>
             <div className="grid gap-2">
               {ollamaRunning && (
                 <ProviderButton
                   label="Ollama"
-                  description={`${ollamaModels.length} model${ollamaModels.length !== 1 ? "s" : ""} available`}
+                  description={`可用模型 ${ollamaModels.length} 个`}
                   icon={<Server className="h-5 w-5" />}
                   selected={selectedProvider === "ollama"}
                   recommended
@@ -276,7 +283,7 @@ export function LLMSetupStep({
               {lmStudioRunning && (
                 <ProviderButton
                   label="LM Studio"
-                  description={`${lmStudioModels.length} model${lmStudioModels.length !== 1 ? "s" : ""} available`}
+                  description={`可用模型 ${lmStudioModels.length} 个`}
                   icon={<Server className="h-5 w-5" />}
                   selected={selectedProvider === "lm_studio"}
                   onClick={() => handleProviderSelect("lm_studio")}
@@ -290,7 +297,7 @@ export function LLMSetupStep({
         {installedAgents.length > 0 && (
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Subscription <span className="ml-1 normal-case tracking-normal text-warning">Beta</span>
+              订阅账号 <span className="ml-1 normal-case tracking-normal text-warning">测试版</span>
             </p>
             {installedAgents.map((a) => {
               const st = agentStatuses[a.id];
@@ -317,7 +324,7 @@ export function LLMSetupStep({
         {agent && (
           <div className="space-y-3 rounded-xl border border-border/30 bg-secondary/20 px-5 py-4">
             <p className="text-xs text-muted-foreground">
-              Uses your own {agent.name} login on this PC. NexQ never sees your credentials.
+              使用本机已有的 {agent.name} 登录信息，TradeCall AI 不会读取您的凭据。
             </p>
             {agentOutdated && (
               <p className="text-xs font-medium text-warning">
@@ -337,12 +344,12 @@ export function LLMSetupStep({
                   className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
                 >
                   <CheckCircle className="h-3.5 w-3.5" />
-                  Use {agent.name}
+                  使用 {agent.name}
                 </button>
                 {llmProvider === agent.id && (
                   <span className="flex items-center gap-1 text-xs text-success">
                     <CheckCircle className="h-3 w-3" />
-                    {agent.name} is your AI provider
+                    当前 AI 服务：{agent.name}
                   </span>
                 )}
                 {connectionStatus === "error" && (
@@ -364,7 +371,7 @@ export function LLMSetupStep({
                     className="inline-flex items-center gap-2 rounded-xl border border-border/40 bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent"
                   >
                     <Terminal className="h-3.5 w-3.5" />
-                    Open terminal to log in
+                    打开终端登录
                   </button>
                 )}
                 <button
@@ -373,7 +380,7 @@ export function LLMSetupStep({
                   className="inline-flex items-center gap-2 rounded-xl border border-border/40 bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {agentChecked ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-                  Check again
+                  重新检查
                 </button>
               </div>
             )}
@@ -383,7 +390,7 @@ export function LLMSetupStep({
         {/* Cloud Provider Cards */}
         <div className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Cloud Providers
+            云端 AI 服务
           </p>
           <div className="grid gap-2">
             {CLOUD_PROVIDERS.map((p) => (
@@ -404,7 +411,7 @@ export function LLMSetupStep({
         {requiresApiKey && (
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">
-              API Key
+              API 密钥
             </label>
             <div className="relative">
               <input
@@ -412,13 +419,13 @@ export function LLMSetupStep({
                 value={apiKey}
                 onChange={(e) => setApiKeyValue(e.target.value)}
                 onBlur={handleSaveApiKey}
-                placeholder={`Enter your ${selectedProvider === "anthropic" ? "Anthropic" : selectedProvider === "openai" ? "OpenAI" : "Groq"} API key`}
-                aria-label="API key"
+                placeholder={`请输入 ${selectedProvider === "deepseek" ? "DeepSeek" : selectedProvider === "anthropic" ? "Anthropic" : selectedProvider === "openai" ? "OpenAI" : "Groq"} API 密钥`}
+                aria-label="API 密钥"
                 className="w-full rounded-xl border border-border/40 bg-background px-4 py-3 pr-11 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
               />
               <button
                 onClick={() => setShowApiKey(!showApiKey)}
-                aria-label={showApiKey ? "Hide API key" : "Show API key"}
+                aria-label={showApiKey ? "隐藏 API 密钥" : "显示 API 密钥"}
                 aria-pressed={showApiKey}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
               >
@@ -430,7 +437,7 @@ export function LLMSetupStep({
               </button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Stored securely in your system keychain
+              密钥将安全保存在 Windows 凭据管理器中
             </p>
           </div>
         )}
@@ -451,7 +458,7 @@ export function LLMSetupStep({
               ) : (
                 <CheckCircle className="h-3.5 w-3.5" />
               )}
-              Test Connection
+              测试连接
             </button>
             <button
               onClick={handleLoadModels}
@@ -463,7 +470,7 @@ export function LLMSetupStep({
               ) : (
                 <RefreshCw className="h-3 w-3" />
               )}
-              Load Models
+              加载模型
             </button>
             {connectionStatus === "success" && (
               <span className="flex items-center gap-1 text-xs text-success">
@@ -484,14 +491,14 @@ export function LLMSetupStep({
         {!isCliProvider && models.length > 0 && (
           <div className="space-y-2">
             <label className="text-sm font-medium text-foreground">
-              Select Model
+              选择模型
             </label>
             <select
               value={selectedModel}
               onChange={(e) => handleModelSelect(e.target.value)}
               className="w-full rounded-xl border border-border/40 bg-background px-4 py-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
             >
-              <option value="">Choose a model...</option>
+              <option value="">请选择模型…</option>
               {models.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -507,10 +514,10 @@ export function LLMSetupStep({
         {/* Recommendation */}
         <div className="rounded-xl border border-border/20 bg-secondary/20 px-5 py-4">
           <p className="text-xs text-muted-foreground leading-relaxed">
-            <span className="font-medium text-foreground">Tip: </span>
+            <span className="font-medium text-foreground">提示：</span>
             {hasLocalLLM
-              ? "For privacy and speed, we recommend using Ollama with llama3.2. Your conversations never leave your machine."
-              : "For the best experience, we recommend Anthropic Claude. For local privacy, install Ollama and run it before starting NexQ."}
+              ? "如需更强的隐私保护和更低延迟，可使用已安装的本地模型。"
+              : "当前建议使用 DeepSeek 生成实时回复；如需完全离线，可稍后安装 Ollama。"}
           </p>
         </div>
       </div>

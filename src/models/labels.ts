@@ -5,6 +5,7 @@ export const PROVIDER_LABELS: Record<string, string> = {
   ollama: "Ollama",
   lm_studio: "LM Studio",
   openai: "OpenAI",
+  deepseek: "DeepSeek",
   anthropic: "Anthropic",
   groq: "Groq",
   gemini: "Gemini",

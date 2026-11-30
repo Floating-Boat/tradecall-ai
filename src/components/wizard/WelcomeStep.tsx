@@ -147,11 +147,10 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
           <Sparkles className="h-8 w-8 text-primary" />
         </div>
         <h2 className="text-2xl font-semibold text-foreground">
-          Welcome to NexQ
+          欢迎使用 TradeCall AI
         </h2>
         <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          Let's get your AI meeting assistant set up. This will only take a
-          minute.
+          现在开始配置实时通话翻译与 AI 回复助手，整个过程只需几分钟。
         </p>
       </div>
 
@@ -160,7 +159,7 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
         {/* Audio detection */}
         <DetectionRow
           icon={<Mic className="h-4 w-4" />}
-          label="Audio Devices"
+          label="音频设备"
           status={
             phaseIndex < 1
               ? "pending"
@@ -170,7 +169,7 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
           }
           detail={
             phaseIndex > 1
-              ? `${inputCount} microphone${inputCount !== 1 ? "s" : ""}, ${outputCount} speaker${outputCount !== 1 ? "s" : ""}`
+              ? `${inputCount} 个麦克风，${outputCount} 个扬声器`
               : undefined
           }
           found={phaseIndex > 1 && (inputCount > 0 || outputCount > 0)}
@@ -179,7 +178,7 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
         {/* Ollama detection */}
         <DetectionRow
           icon={<Server className="h-4 w-4" />}
-          label="Ollama (Local LLM)"
+          label="Ollama（本地大模型）"
           status={
             phaseIndex < 2
               ? "pending"
@@ -190,8 +189,8 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
           detail={
             phaseIndex > 2
               ? result.ollamaRunning
-                ? `Running with ${result.ollamaModels.length} model${result.ollamaModels.length !== 1 ? "s" : ""}`
-                : "Not detected"
+                ? `已运行，可用模型 ${result.ollamaModels.length} 个`
+                : "未检测到"
               : undefined
           }
           found={phaseIndex > 2 && result.ollamaRunning}
@@ -200,7 +199,7 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
         {/* LM Studio detection */}
         <DetectionRow
           icon={<Server className="h-4 w-4" />}
-          label="LM Studio (Local LLM)"
+          label="LM Studio（本地大模型）"
           status={
             phaseIndex < 3
               ? "pending"
@@ -211,8 +210,8 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
           detail={
             phaseIndex > 3
               ? result.lmStudioRunning
-                ? `Running with ${result.lmStudioModels.length} model${result.lmStudioModels.length !== 1 ? "s" : ""}`
-                : "Not detected"
+                ? `已运行，可用模型 ${result.lmStudioModels.length} 个`
+                : "未检测到"
               : undefined
           }
           found={phaseIndex > 3 && result.lmStudioRunning}
@@ -226,13 +225,11 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
             <p className="text-sm text-muted-foreground leading-relaxed">
               {result.ollamaRunning || result.lmStudioRunning ? (
                 <span className="text-success">
-                  Local LLM detected! You can use AI features without an
-                  internet connection.
+                  已检测到本地大模型，可在不上传对话内容的情况下使用 AI 功能。
                 </span>
               ) : (
                 <span>
-                  No local LLM found. You can configure a cloud provider in the
-                  next steps, or install Ollama later.
+                  未检测到本地大模型。下一步可以配置 DeepSeek，也可以稍后安装 Ollama。
                 </span>
               )}
             </p>

@@ -165,10 +165,10 @@ export function STTSetupStep() {
           <Globe className="h-7 w-7 text-primary" />
         </div>
         <h2 className="text-2xl font-bold text-foreground">
-          Speech-to-Text Setup
+          语音识别设置
         </h2>
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-          Choose how each party's audio gets transcribed.
+          分别选择我方与对方音频的识别方式。
         </p>
       </div>
 
@@ -176,9 +176,8 @@ export function STTSetupStep() {
         {/* Recommended free setup banner */}
         <div className="rounded-xl border border-success/20 bg-success/5 px-4 py-3">
           <p className="text-xs text-success leading-relaxed">
-            <strong>Recommended:</strong> Web Speech for You (free, no key) +
-            Deepgram for Them. Offline local models can be added later in
-            Settings.
+            <strong>建议：</strong>我方使用 Web Speech（免费、无需密钥），对方先使用已配置的云端识别。
+            后续可在设置中下载离线本地模型。
           </p>
         </div>
 
@@ -186,9 +185,9 @@ export function STTSetupStep() {
         <div>
           <label id="stt-you-label" className="mb-3 flex items-center gap-2.5 text-sm font-medium text-foreground">
             <span className="rounded-lg bg-primary/10 px-2 py-1 text-meta font-semibold uppercase tracking-wide text-primary">
-              You
+              我方
             </span>
-            STT Provider
+            语音识别服务
           </label>
           <div role="radiogroup" aria-labelledby="stt-you-label" onKeyDown={radioArrowKeys} className="grid grid-cols-1 gap-2">
             {WIZARD_STT_PROVIDERS.map((p, i) => (
@@ -209,9 +208,9 @@ export function STTSetupStep() {
         <div>
           <label id="stt-them-label" className="mb-3 flex items-center gap-2.5 text-sm font-medium text-foreground">
             <span className="rounded-lg bg-muted px-2 py-1 text-meta font-semibold uppercase tracking-wide text-muted-foreground">
-              Them
+              对方
             </span>
-            STT Provider
+            语音识别服务
           </label>
           <div role="radiogroup" aria-labelledby="stt-them-label" onKeyDown={radioArrowKeys} className="grid grid-cols-1 gap-2">
             {themProviders.map((p, i) => (
@@ -227,7 +226,7 @@ export function STTSetupStep() {
           </div>
           <MissingKeyNote provider={themSTT} keyStatus={keyStatus} checked={keysChecked} />
           <p className="mt-1 text-meta text-muted-foreground">
-            Web Speech API is not available for "Them" — it only works with the browser's microphone.
+            Web Speech API 只能使用浏览器麦克风，因此不能直接识别对方的系统音频。
           </p>
         </div>
       </div>
@@ -250,10 +249,9 @@ function MissingKeyNote({
   return (
     <p role="status" className="mt-2 text-xs text-amber-700 dark:text-warning leading-relaxed">
       {choice.value === "azure_mai_streaming"
-        ? `${choice.label} needs a tested API key and Speech Resource region. Set both in Settings > STT Providers. `
-        : `${choice.label} needs an API key. Add it in Settings > STT Providers. `}Free and
-      offline instead: in Settings &gt; STT Providers, download and activate Parakeet TDT
-      (one-time 465 MB), then pick Settings &gt; Audio &amp; Devices &gt; Presets &gt; Free.
+        ? `${choice.label} 需要有效的 API 密钥和语音资源区域，请在“设置 > 语音识别服务”中填写。`
+        : `${choice.label} 需要 API 密钥，请在“设置 > 语音识别服务”中填写。`}
+      如需免费离线识别，可下载并启用 Parakeet TDT（首次约 465 MB）。
     </p>
   );
 }
@@ -303,10 +301,10 @@ function ProviderButton({
             </span>
           )}
           {provider.requiresKey && hasKey && (
-            <CheckCircle role="img" aria-label="API key saved" className="h-3 w-3 text-success" />
+            <CheckCircle role="img" aria-label="已保存 API 密钥" className="h-3 w-3 text-success" />
           )}
           {provider.requiresKey && !hasKey && (
-            <AlertCircle role="img" aria-label="API key missing" className="h-3 w-3 text-amber-700 dark:text-warning" />
+            <AlertCircle role="img" aria-label="缺少 API 密钥" className="h-3 w-3 text-amber-700 dark:text-warning" />
           )}
         </div>
         <p className="text-xs text-muted-foreground truncate">

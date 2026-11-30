@@ -49,37 +49,37 @@ interface TabGroup {
 
 const TAB_GROUPS: TabGroup[] = [
   {
-    label: "Meeting",
+    label: "通话",
     items: [
-      { id: "meeting_audio", label: "Audio & Devices", icon: <Headphones className="h-4 w-4" /> },
+      { id: "meeting_audio", label: "音频与设备", icon: <Headphones className="h-4 w-4" /> },
     ],
   },
   {
-    label: "Providers",
+    label: "模型服务",
     items: [
-      { id: "llm", label: "LLM Providers", icon: <Brain className="h-4 w-4" /> },
-      { id: "stt", label: "STT Providers", icon: <Mic className="h-4 w-4" /> },
-      { id: "translation", label: "Translation", icon: <Globe className="h-4 w-4" /> },
+      { id: "llm", label: "AI 回复模型", icon: <Brain className="h-4 w-4" /> },
+      { id: "stt", label: "语音识别服务", icon: <Mic className="h-4 w-4" /> },
+      { id: "translation", label: "翻译", icon: <Globe className="h-4 w-4" /> },
     ],
   },
   {
-    label: "Intelligence",
+    label: "智能辅助",
     items: [
-      { id: "ai_actions", label: "AI Actions", icon: <Sparkles className="h-4 w-4" /> },
-      { id: "context_strategy", label: "Context Strategy", icon: <Database className="h-4 w-4" /> },
-      { id: "personal_sources", label: "Personal Sources", icon: <BookOpen className="h-4 w-4" /> },
-      { id: "live_notes", label: "Live Notes and Brief", icon: <NotebookText className="h-4 w-4" /> },
-      { id: "scenarios", label: "AI Scenarios", icon: <Theater className="h-4 w-4" /> },
-      { id: "noise_presets", label: "Noise Presets", icon: <Volume2 className="h-4 w-4" /> },
-      { id: "confidence", label: "Confidence", icon: <BarChart2 className="h-4 w-4" /> },
+      { id: "ai_actions", label: "AI 操作", icon: <Sparkles className="h-4 w-4" /> },
+      { id: "context_strategy", label: "上下文策略", icon: <Database className="h-4 w-4" /> },
+      { id: "personal_sources", label: "资料来源", icon: <BookOpen className="h-4 w-4" /> },
+      { id: "live_notes", label: "实时笔记与简报", icon: <NotebookText className="h-4 w-4" /> },
+      { id: "scenarios", label: "AI 场景", icon: <Theater className="h-4 w-4" /> },
+      { id: "noise_presets", label: "降噪预设", icon: <Volume2 className="h-4 w-4" /> },
+      { id: "confidence", label: "识别置信度", icon: <BarChart2 className="h-4 w-4" /> },
     ],
   },
   {
-    label: "System",
+    label: "系统",
     items: [
-      { id: "hotkeys", label: "Hotkeys", icon: <Keyboard className="h-4 w-4" /> },
-      { id: "general", label: "General", icon: <SlidersHorizontal className="h-4 w-4" /> },
-      { id: "about", label: "About", icon: <Info className="h-4 w-4" /> },
+      { id: "hotkeys", label: "快捷键", icon: <Keyboard className="h-4 w-4" /> },
+      { id: "general", label: "常规", icon: <SlidersHorizontal className="h-4 w-4" /> },
+      { id: "about", label: "关于", icon: <Info className="h-4 w-4" /> },
     ],
   },
 ];
@@ -196,7 +196,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
     }
   }, [isModal, handleCloseModal, setCurrentView]);
 
-  const currentTabLabel = TAB_LABELS[activeTab] ?? "Settings";
+  const currentTabLabel = TAB_LABELS[activeTab] ?? "设置";
 
   // Wider content area for two-column settings pages
   const contentMaxW = activeTab === "ai_actions" || activeTab === "translation" ? "max-w-4xl" : "max-w-2xl";
@@ -216,7 +216,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Settings"
+          aria-label="设置"
           className={`w-[640px] max-h-[520px] flex flex-col rounded-xl border border-border/40 bg-card shadow-2xl shadow-black/20 transition-all duration-200 ${
             isVisible
               ? "opacity-100 scale-100 translate-y-0"
@@ -226,21 +226,21 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border/30 px-5 py-3.5">
-            <h2 className="text-base font-semibold text-foreground">Settings</h2>
+            <h2 className="text-base font-semibold text-foreground">设置</h2>
             <div className="flex items-center gap-1">
               <button
                 onClick={handleRunWizard}
                 className="rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground cursor-pointer"
-                title="Run Setup Wizard"
-                aria-label="Run setup wizard"
+                title="重新运行设置向导"
+                aria-label="重新运行设置向导"
               >
                 <Wand2 className="h-4 w-4" />
               </button>
               <button
                 onClick={handleCloseModal}
                 className="rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground cursor-pointer"
-                title="Close (Esc)"
-                aria-label="Close settings"
+                title="关闭（Esc）"
+                aria-label="关闭设置"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -248,7 +248,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           </div>
 
           {/* Tab Navigation (horizontal, uses flat list) */}
-          <div className="flex border-b border-border/30 px-2 overflow-x-auto" role="tablist" aria-label="Settings navigation">
+          <div className="flex border-b border-border/30 px-2 overflow-x-auto" role="tablist" aria-label="设置导航">
             {ALL_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -290,16 +290,16 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           <button
             onClick={handleBack}
             className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
-            title="Back to Launcher"
-            aria-label="Back to launcher"
+            title="返回主页"
+            aria-label="返回主页"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Back</span>
+            <span>返回</span>
           </button>
         </div>
 
         {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 pt-3 pb-1" role="tablist" aria-label="Settings navigation">
+        <nav className="flex-1 overflow-y-auto px-3 pt-3 pb-1" role="tablist" aria-label="设置导航">
           {TAB_GROUPS.map((group, gi) => (
             <div key={group.label} className={gi > 0 ? "mt-4" : ""}>
               {/* Group label */}
@@ -349,11 +349,11 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           <button
             onClick={handleRunWizard}
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground cursor-pointer"
-            title="Run Setup Wizard"
-            aria-label="Run setup wizard"
+            title="重新运行设置向导"
+            aria-label="重新运行设置向导"
           >
             <Wand2 className="h-4 w-4" />
-            <span>Run Setup Wizard</span>
+            <span>重新运行设置向导</span>
           </button>
         </div>
       </aside>

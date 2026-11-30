@@ -22,6 +22,7 @@ pub enum ProviderType {
     Ollama,
     LmStudio,
     Openai,
+    Deepseek,
     Anthropic,
     Groq,
     Gemini,
@@ -41,6 +42,7 @@ impl ProviderType {
             "ollama" => Ok(Self::Ollama),
             "lm_studio" => Ok(Self::LmStudio),
             "openai" => Ok(Self::Openai),
+            "deepseek" => Ok(Self::Deepseek),
             "anthropic" => Ok(Self::Anthropic),
             "groq" => Ok(Self::Groq),
             "gemini" => Ok(Self::Gemini),
@@ -61,6 +63,7 @@ impl ProviderType {
             Self::Ollama => "ollama",
             Self::LmStudio => "lm_studio",
             Self::Openai => "openai",
+            Self::Deepseek => "deepseek",
             Self::Anthropic => "anthropic",
             Self::Groq => "groq",
             Self::Gemini => "gemini",
@@ -77,6 +80,7 @@ impl ProviderType {
             Self::Ollama => "Ollama",
             Self::LmStudio => "LM Studio",
             Self::Openai => "OpenAI",
+            Self::Deepseek => "DeepSeek",
             Self::Anthropic => "Anthropic",
             Self::Groq => "Groq",
             Self::Gemini => "Google Gemini",
@@ -93,6 +97,7 @@ impl ProviderType {
             Self::Ollama => "http://localhost:11434",
             Self::LmStudio => "http://localhost:1234/v1",
             Self::Openai => "https://api.openai.com/v1",
+            Self::Deepseek => openai_compat::DEEPSEEK_DEFAULT_BASE_URL,
             Self::Anthropic => "https://api.anthropic.com",
             Self::Groq => "https://api.groq.com/openai/v1",
             Self::Gemini => "https://generativelanguage.googleapis.com",
@@ -104,7 +109,7 @@ impl ProviderType {
     pub fn requires_api_key(&self) -> bool {
         matches!(
             self,
-            Self::Openai | Self::Anthropic | Self::Groq | Self::Gemini | Self::Openrouter
+            Self::Openai | Self::Deepseek | Self::Anthropic | Self::Groq | Self::Gemini | Self::Openrouter
         )
     }
 
@@ -197,6 +202,16 @@ pub fn create_provider(config: &ProviderConfig) -> Result<Box<dyn LLMProvider>, 
                 .as_deref()
                 .ok_or_else(|| "OpenAI API key required".to_string())?;
             Box::new(openai_compat::create_openai_client(api_key).with_options(options))
+        }
+        ProviderType::Deepseek => {
+            let api_key = config
+                .api_key
+                .as_deref()
+                .ok_or_else(|| "DeepSeek API key required".to_string())?;
+            Box::new(
+                openai_compat::create_deepseek_client(api_key, config.base_url.as_deref())
+                    .with_options(options),
+            )
         }
         ProviderType::Anthropic => {
             let api_key = config
@@ -334,6 +349,7 @@ impl LLMRouter {
             ProviderType::Ollama,
             ProviderType::LmStudio,
             ProviderType::Openai,
+            ProviderType::Deepseek,
             ProviderType::Anthropic,
             ProviderType::Groq,
             ProviderType::Gemini,
@@ -440,7 +456,30 @@ mod tests {
     #[test]
     fn create_provider_rejects_missing_key_and_unknown_type() {
         assert!(create_provider(&cfg("openai", None, None)).is_err());
+        assert!(create_provider(&cfg("deepseek", None, None)).is_err());
         assert!(create_provider(&cfg("nope", None, None)).is_err());
+    }
+
+    #[test]
+    fn deepseek_is_an_openai_compatible_cloud_provider() {
+        let kind = ProviderType::from_str("deepseek").unwrap();
+        assert_eq!(kind, ProviderType::Deepseek);
+        assert_eq!(kind.as_str(), "deepseek");
+        assert_eq!(kind.display_name(), "DeepSeek");
+        assert!(kind.requires_api_key());
+        assert!(!kind.is_local());
+        assert_eq!(kind.default_base_url(), openai_compat::DEEPSEEK_DEFAULT_BASE_URL);
+
+        let provider = create_provider(&cfg(
+            "deepseek",
+            Some("test-key"),
+            Some("https://compatible.example/v1/"),
+        ))
+        .unwrap();
+        assert_eq!(provider.provider_name(), "deepseek");
+        assert!(LLMRouter::get_all_providers()
+            .iter()
+            .any(|p| p.provider_type == "deepseek" && p.requires_api_key && !p.is_local));
     }
 
     #[test]

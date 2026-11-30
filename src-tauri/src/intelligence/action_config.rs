@@ -91,7 +91,7 @@ impl Default for AllActionConfigs {
             "Assist".to_string(),
             ActionConfig {
                 id: "Assist".to_string(),
-                name: "Assist".to_string(),
+                name: "AI 建议".to_string(),
                 mode: "Assist".to_string(),
                 visible: true,
                 system_prompt: prompt_templates::ASSIST_PROMPT.to_string(),
@@ -113,7 +113,7 @@ impl Default for AllActionConfigs {
             "WhatToSay".to_string(),
             ActionConfig {
                 id: "WhatToSay".to_string(),
-                name: "Say".to_string(),
+                name: "回复建议".to_string(),
                 mode: "WhatToSay".to_string(),
                 visible: true,
                 system_prompt: prompt_templates::WHAT_TO_SAY_PROMPT.to_string(),
@@ -135,7 +135,7 @@ impl Default for AllActionConfigs {
             "Shorten".to_string(),
             ActionConfig {
                 id: "Shorten".to_string(),
-                name: "Short".to_string(),
+                name: "精简表达".to_string(),
                 mode: "Shorten".to_string(),
                 visible: true,
                 system_prompt: prompt_templates::SHORTEN_PROMPT.to_string(),
@@ -157,7 +157,7 @@ impl Default for AllActionConfigs {
             "FollowUp".to_string(),
             ActionConfig {
                 id: "FollowUp".to_string(),
-                name: "F/U".to_string(),
+                name: "跟进问题".to_string(),
                 mode: "FollowUp".to_string(),
                 visible: true,
                 system_prompt: prompt_templates::FOLLOW_UP_PROMPT.to_string(),
@@ -179,7 +179,7 @@ impl Default for AllActionConfigs {
             "Recap".to_string(),
             ActionConfig {
                 id: "Recap".to_string(),
-                name: "Recap".to_string(),
+                name: "通话回顾".to_string(),
                 mode: "Recap".to_string(),
                 visible: true,
                 system_prompt: prompt_templates::RECAP_PROMPT.to_string(),
@@ -201,7 +201,7 @@ impl Default for AllActionConfigs {
             "AskQuestion".to_string(),
             ActionConfig {
                 id: "AskQuestion".to_string(),
-                name: "Ask".to_string(),
+                name: "向 AI 提问".to_string(),
                 mode: "AskQuestion".to_string(),
                 visible: true,
                 system_prompt: prompt_templates::ASK_QUESTION_PROMPT.to_string(),

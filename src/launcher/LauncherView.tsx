@@ -174,8 +174,8 @@ export function LauncherView() {
         <SkipLinks />
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-2.5">
           <div className="flex items-center gap-2.5">
-            <img src="/nexq-icon.png" alt="NexQ" className="h-7 w-7 rounded-lg" />
-            <span className="text-sm font-bold tracking-tight text-foreground">NexQ</span>
+            <img src="/nexq-icon.png" alt="TradeCall AI" className="h-7 w-7 rounded-lg" />
+            <span className="text-sm font-bold tracking-tight text-foreground">TradeCall AI</span>
           </div>
 
           {activeMeeting && (
@@ -185,7 +185,7 @@ export function LauncherView() {
             >
               <Radio className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />
               <span className="ui-meta truncate font-medium text-foreground">{activeMeeting.title}</span>
-              <span className="ui-meta rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">Return to meeting</span>
+              <span className="ui-meta rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">返回通话</span>
             </button>
           )}
 
@@ -194,7 +194,7 @@ export function LauncherView() {
             <button
               onClick={() => setCurrentView("settings")}
               className="cursor-pointer rounded-lg p-2 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground ui-focus ui-r-lg"
-              aria-label={`Settings (${formatShortcut("CmdOrCtrl+,")})`}
+              aria-label={`设置（${formatShortcut("CmdOrCtrl+,")}）`}
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -225,7 +225,7 @@ export function LauncherView() {
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap pr-5 ui-meta text-muted-foreground">
             <span className="hidden min-[900px]:inline">&copy; {new Date().getFullYear()} {NEXQ_DEVELOPER}</span>
             <span className="hidden text-muted-foreground/60 min-[900px]:inline">|</span>
-            <span className="font-medium">NexQ v{NEXQ_VERSION}</span>
+          <span className="font-medium">TradeCall AI v{NEXQ_VERSION}</span>
           </div>
         </footer>
 
@@ -239,13 +239,13 @@ export function LauncherView() {
         <Dialog
           open={showConflictPrompt}
           onClose={closeConflict}
-          title="Meeting in progress"
-          description={`"${activeMeeting?.title ?? "A meeting"}" is still running.`}
+          title="通话正在进行"
+          description={`“${activeMeeting?.title ?? "当前通话"}”仍在运行。`}
           size="sm"
           footer={
             <>
               <Button  onClick={closeConflict}>
-                Cancel
+                取消
               </Button>
               <Button
                 
@@ -253,10 +253,10 @@ export function LauncherView() {
                   closeConflict();
                   handleReturnToMeeting();
                 }}>
-                Return to current meeting
+                返回当前通话
               </Button>
               <Button variant="primary"  onClick={handleEndAndStartNew}>
-                End current and start new
+                结束当前通话并开始新的通话
               </Button>
             </>
           }

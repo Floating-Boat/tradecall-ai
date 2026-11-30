@@ -26,6 +26,7 @@ const GROUP_OF: Record<string, ProviderGroup> = {
   lm_studio: "local",
   custom: "local",
   openai: "cloud",
+  deepseek: "cloud",
   anthropic: "cloud",
   groq: "cloud",
   gemini: "cloud",

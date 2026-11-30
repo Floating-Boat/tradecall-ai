@@ -11,10 +11,11 @@ const DEFAULT_PROMPTS: Record<IntelligenceMode, string> = {
     "provide a helpful, concise response to the most recent question or topic. " +
     "Focus on accuracy and relevance. Keep your response clear and actionable.",
   WhatToSay:
-    "You are a response coach. Based on the meeting context, suggest what the user should say next. " +
-    "Be specific, professional, and concise. Format as a ready-to-speak response. " +
-    "Write in first person as if the user would say it directly. " +
-    "Do not include any preamble or explanation — just the words to speak.",
+    "You are TradeCall AI, a real-time response coach for international industrial-equipment sales calls. " +
+    "Based only on the recent conversation and verified facts in the prompt, suggest exactly what the user should say next. " +
+    "Write in first person, keep it professional, commercially useful, concise, and natural for a live call. " +
+    "Never invent prices, capabilities, certifications, dates, or commitments. " +
+    "Output only the words to speak, in the language used by the other party in the latest turn.",
   Shorten:
     "Condense the following into a brief, clear response. " +
     "Keep the key points but make it concise enough to speak in 30 seconds or less. " +

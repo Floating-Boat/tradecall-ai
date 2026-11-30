@@ -25,7 +25,7 @@ function WorkspaceRow({ workspace, active, onOpen }: { workspace: WorkspaceSumma
       >
         <VoiceprintMark id={workspace.id} hue={workspace.color} size={18} />
         <span className={cn("ui-body min-w-0 flex-1 truncate", active ? "font-semibold" : "font-medium")}>{workspace.name}</span>
-        {workspace.pinned && <Pin className="h-3 w-3 shrink-0 text-muted-foreground" aria-label="Pinned" />}
+        {workspace.pinned && <Pin className="h-3 w-3 shrink-0 text-muted-foreground" aria-label="已置顶" />}
       </button>
       <span
         className="ui-meta pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 tabular-nums text-muted-foreground transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
@@ -84,7 +84,7 @@ export function WorkspaceRail({
 
   if (narrow) {
     return (
-      <nav aria-label="Workspaces" className="flex h-full flex-col items-center gap-1 overflow-y-auto py-3">
+      <nav aria-label="工作区" className="flex h-full flex-col items-center gap-1 overflow-y-auto py-3">
         {rows
           .filter((w) => !w.archived)
           .map((w) => {
@@ -107,8 +107,8 @@ export function WorkspaceRail({
             );
           })}
         <div className="mt-1 flex flex-col items-center gap-1 border-t border-border pt-2">
-          <Tooltip content="New workspace">
-            <IconButton onClick={actions.create}  aria-label="New workspace">
+          <Tooltip content="新建工作区">
+            <IconButton onClick={actions.create}  aria-label="新建工作区">
               <Plus className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </Tooltip>
@@ -119,8 +119,8 @@ export function WorkspaceRail({
               </IconButton>
             </Tooltip>
           )}
-          <Tooltip content="All workspaces">
-            <IconButton onClick={() => setView("all")}  aria-label="All workspaces" aria-current={view === "all" ? "page" : undefined}>
+          <Tooltip content="全部工作区">
+            <IconButton onClick={() => setView("all")}  aria-label="全部工作区" aria-current={view === "all" ? "page" : undefined}>
               <LayoutList className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </Tooltip>
@@ -136,9 +136,9 @@ export function WorkspaceRail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <nav ref={setNavEl} aria-label="Workspaces" className="flex max-h-[34%] shrink-0 flex-col border-b border-border">
+      <nav ref={setNavEl} aria-label="工作区" className="flex max-h-[34%] shrink-0 flex-col border-b border-border">
         <div className="flex items-center justify-between px-4 pb-1 pt-3">
-          <h2 className="ui-section text-foreground">Workspaces</h2>
+          <h2 className="ui-section text-foreground">工作区</h2>
           <div className="flex items-center gap-0.5">
             <button
               type="button"
@@ -146,10 +146,10 @@ export function WorkspaceRail({
               className="ui-meta rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-r-md"
               aria-current={view === "all" ? "page" : undefined}
             >
-              See all
+              查看全部
             </button>
-            <Tooltip content="New workspace">
-              <IconButton onClick={actions.create}  aria-label="New workspace">
+            <Tooltip content="新建工作区">
+              <IconButton onClick={actions.create}  aria-label="新建工作区">
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </IconButton>
             </Tooltip>
@@ -174,7 +174,7 @@ export function WorkspaceRail({
               )}
             >
               <Inbox className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="ui-body min-w-0 flex-1 truncate font-medium">Not filed</span>
+              <span className="ui-body min-w-0 flex-1 truncate font-medium">未归档</span>
               <span className="ui-meta tabular-nums text-muted-foreground">{unfiled}</span>
             </button>
           </div>
@@ -187,7 +187,7 @@ export function WorkspaceRail({
             className="ui-meta mx-2 mb-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-left text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-r-md"
           >
             <Archive className="h-3 w-3" aria-hidden="true" />
-            {showArchived ? "Hide archived" : `Show archived (${archivedCount})`}
+            {showArchived ? "隐藏已归档" : `显示已归档（${archivedCount}）`}
           </button>
         )}
       </nav>

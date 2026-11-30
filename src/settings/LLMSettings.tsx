@@ -44,6 +44,7 @@ const PROVIDER_DISPLAY: Record<
   ollama: { label: "Ollama", description: "Local models via Ollama", requiresKey: false, isLocal: true },
   lm_studio: { label: "LM Studio", description: "Local models via LM Studio", requiresKey: false, isLocal: true },
   openai: { label: "OpenAI", description: "GPT-4o, GPT-4, etc.", requiresKey: true, isLocal: false },
+  deepseek: { label: "DeepSeek", description: "实时生成通话回复建议", requiresKey: true, isLocal: false },
   anthropic: { label: "Anthropic", description: "Claude Sonnet, Opus, Haiku", requiresKey: true, isLocal: false },
   groq: { label: "Groq", description: "Ultra-fast inference", requiresKey: true, isLocal: false },
   gemini: { label: "Google Gemini", description: "Gemini Pro, Flash", requiresKey: true, isLocal: false },
@@ -58,7 +59,7 @@ const PROVIDER_DISPLAY: Record<
 };
 
 const ALL_PROVIDERS: LLMProviderType[] = [
-  "ollama", "lm_studio", "openai", "anthropic", "groq", "gemini", "openrouter", "custom",
+  "ollama", "lm_studio", "deepseek", "openai", "anthropic", "groq", "gemini", "openrouter", "custom",
 ];
 
 // Filter out known embedding-only models
@@ -96,20 +97,20 @@ function getProviderStatus(
   const info = PROVIDER_DISPLAY[providerType];
 
   if (info.isLocal) {
-    if (reach === "checking") return { label: "Checking…", tone: "checking" };
+    if (reach === "checking") return { label: "检查中…", tone: "checking" };
     return reach === "up"
-      ? { label: "Ready", tone: "ok" }
-      : { label: "Not running", tone: "warn" };
+      ? { label: "可用", tone: "ok" }
+      : { label: "未运行", tone: "warn" };
   }
   if (info.requiresKey) {
     return verifiedProviders.includes(providerType) || keyExists
-      ? { label: "Ready", tone: "ok" }
-      : { label: "No key", tone: "warn" };
+      ? { label: "可用", tone: "ok" }
+      : { label: "未设置密钥", tone: "warn" };
   }
   // Custom endpoint
   return verifiedProviders.includes(providerType) || customConfigured
-    ? { label: "Ready", tone: "ok" }
-    : { label: "Not set up", tone: "neutral" };
+    ? { label: "可用", tone: "ok" }
+    : { label: "未配置", tone: "neutral" };
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -175,7 +176,7 @@ export function LLMSettings() {
   // Check which providers have stored API keys (for badge display)
   useEffect(() => {
     async function checkAllKeys() {
-      const cloudProviders = ["openai", "anthropic", "groq", "gemini", "openrouter"];
+      const cloudProviders = ["openai", "deepseek", "anthropic", "groq", "gemini", "openrouter"];
       const status: Record<string, boolean> = {};
       for (const p of cloudProviders) {
         try { status[p] = await hasApiKey(p); } catch { status[p] = false; }
@@ -315,7 +316,7 @@ export function LLMSettings() {
       }
       if (success) {
         setConnectionStatus("success");
-        setConnectionMessage("Connected successfully");
+        setConnectionMessage("连接成功");
         // Mark as verified
         if (!verifiedCloudProviders.includes(selectedProvider)) {
           setVerifiedCloudProviders([...verifiedCloudProviders, selectedProvider]);
@@ -323,7 +324,7 @@ export function LLMSettings() {
         setKeyStatusMap((prev) => ({ ...prev, [selectedProvider]: true }));
       } else {
         setConnectionStatus("error");
-        setConnectionMessage("Connection failed");
+        setConnectionMessage("连接失败");
       }
     } catch (err) {
       if (LOCAL_PROVIDERS.includes(selectedProvider)) {
@@ -359,13 +360,13 @@ export function LLMSettings() {
         if (chatModels.length === 0) {
           setModelsError(
             modelList.length > 0
-              ? "No chat models found (embedding-only models filtered)"
-              : "No models found"
+              ? "未找到对话模型（已过滤向量模型）"
+              : "未找到模型"
           );
         }
       }
     } catch (err) {
-      setModelsError(err instanceof Error ? err.message : "Failed to load models");
+      setModelsError(err instanceof Error ? err.message : "加载模型失败");
     } finally {
       setModelsLoading(false);
     }
@@ -422,11 +423,11 @@ export function LLMSettings() {
         <Zap className="h-4 w-4 text-primary shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-foreground">
-            In use: {inUseLabel}
+            当前使用：{inUseLabel}
             {" · "}
             {isCliAgent(llmProvider)
               ? `Fast: ${cliTierLabel(llmProvider, cliAgentConfigs[llmProvider].fast_model, cliAgentConfigs[llmProvider].fast_effort, cliAgentModels[llmProvider])} · Deep: ${cliTierLabel(llmProvider, cliAgentConfigs[llmProvider].deep_model, cliAgentConfigs[llmProvider].deep_effort, cliAgentModels[llmProvider])}`
-              : llmModel || "no model selected"}
+              : llmModel || "尚未选择模型"}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {!isCliAgent(llmProvider) && !llmModel

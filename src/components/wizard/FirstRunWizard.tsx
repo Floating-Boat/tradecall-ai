@@ -9,7 +9,7 @@ import { ReadyStep } from "./ReadyStep";
 import { ChevronLeft, ChevronRight, SkipForward } from "lucide-react";
 
 const STEP_COUNT = 5;
-const STEP_LABELS = ["Welcome", "Audio", "STT", "LLM", "Ready"];
+const STEP_LABELS = ["欢迎", "音频", "语音识别", "AI 模型", "完成"];
 
 interface DetectionData {
   ollamaRunning: boolean;
@@ -118,10 +118,10 @@ export function FirstRunWizard() {
       <header className="flex items-center justify-between border-b border-border/20 px-8 py-4">
         <div className="flex items-center gap-2.5">
           <span className="text-base font-bold tracking-tight text-foreground">
-            NexQ
+            TradeCall AI
           </span>
           <span className="text-sm text-muted-foreground/60 font-medium">
-            Setup
+            设置向导
           </span>
         </div>
 
@@ -137,7 +137,7 @@ export function FirstRunWizard() {
                 }
               }}
               className="group flex items-center gap-1"
-              aria-label={`Step ${i + 1}`}
+              aria-label={`第 ${i + 1} 步：${STEP_LABELS[i]}`}
               aria-current={currentStep === i ? "step" : undefined}
             >
               <div
@@ -155,7 +155,7 @@ export function FirstRunWizard() {
 
         {/* Step label */}
         <span className="text-xs font-medium text-muted-foreground/70">
-          Step {currentStep + 1} of {STEP_COUNT}
+          第 {currentStep + 1} 步，共 {STEP_COUNT} 步
         </span>
       </header>
 
@@ -204,7 +204,7 @@ export function FirstRunWizard() {
               className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <ChevronLeft className="h-4 w-4" />
-              Back
+              上一步
             </button>
           )}
         </div>
@@ -217,7 +217,7 @@ export function FirstRunWizard() {
               className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <SkipForward className="h-3.5 w-3.5" />
-              Skip
+              跳过
             </button>
           )}
 
@@ -228,7 +228,7 @@ export function FirstRunWizard() {
               disabled={!canNext}
               className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Next
+              下一步
               <ChevronRight className="h-4 w-4" />
             </button>
           )}

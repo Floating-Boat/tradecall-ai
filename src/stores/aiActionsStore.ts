@@ -54,10 +54,11 @@ const DEFAULT_PROMPTS: Record<string, string> = {
     "accurate, and actionable response. Focus on directly addressing the detected question. " +
     "Be concise but thorough.",
   WhatToSay:
-    "You are a real-time response coach. Based on the recent conversation, suggest exactly " +
-    "what the user should say next. Write in first person as if the user would speak it directly. " +
-    "Be professional, specific, and natural-sounding. " +
-    "Do not include any preamble, explanation, or alternatives — output only the words to speak.",
+    "You are TradeCall AI, a real-time response coach for international industrial-equipment sales calls. " +
+    "Based only on the recent conversation and verified facts in the prompt, suggest exactly what the user should say next. " +
+    "Write in first person, keep it professional, commercially useful, concise, and natural for a live call. " +
+    "Never invent prices, capabilities, certifications, dates, or commitments. " +
+    "Output only the words to speak, in the language used by the other party in the latest turn.",
   Shorten:
     "Condense the following into a brief, clear response that could be spoken in under 30 seconds. " +
     "Preserve the core message and key points. Remove filler, redundancy, and secondary details. " +
@@ -93,7 +94,7 @@ function createDefaultConfigs(): AllActionConfigs {
     instructionPresets: { tone: null, format: null, length: null, opinion: null },
     actions: {
       Assist: {
-        id: "Assist", name: "Assist", mode: "Assist", visible: true,
+        id: "Assist", name: "AI 建议", mode: "Assist", visible: true,
         systemPrompt: DEFAULT_PROMPTS.Assist, isDefaultPrompt: true,
         includeTranscript: true, includeRagChunks: true,
         includeCustomInstructions: true, includeDetectedQuestion: true,
@@ -102,7 +103,7 @@ function createDefaultConfigs(): AllActionConfigs {
         isBuiltIn: true,
       },
       WhatToSay: {
-        id: "WhatToSay", name: "Say", mode: "WhatToSay", visible: true,
+        id: "WhatToSay", name: "回复建议", mode: "WhatToSay", visible: true,
         systemPrompt: DEFAULT_PROMPTS.WhatToSay, isDefaultPrompt: true,
         includeTranscript: true, includeRagChunks: false,
         includeCustomInstructions: true, includeDetectedQuestion: true,
@@ -111,7 +112,7 @@ function createDefaultConfigs(): AllActionConfigs {
         isBuiltIn: true,
       },
       Shorten: {
-        id: "Shorten", name: "Short", mode: "Shorten", visible: true,
+        id: "Shorten", name: "精简表达", mode: "Shorten", visible: true,
         systemPrompt: DEFAULT_PROMPTS.Shorten, isDefaultPrompt: true,
         includeTranscript: true, includeRagChunks: false,
         includeCustomInstructions: true, includeDetectedQuestion: true,
@@ -120,7 +121,7 @@ function createDefaultConfigs(): AllActionConfigs {
         isBuiltIn: true,
       },
       FollowUp: {
-        id: "FollowUp", name: "F/U", mode: "FollowUp", visible: true,
+        id: "FollowUp", name: "跟进问题", mode: "FollowUp", visible: true,
         systemPrompt: DEFAULT_PROMPTS.FollowUp, isDefaultPrompt: true,
         includeTranscript: true, includeRagChunks: false,
         includeCustomInstructions: true, includeDetectedQuestion: false,
@@ -129,7 +130,7 @@ function createDefaultConfigs(): AllActionConfigs {
         isBuiltIn: true,
       },
       Recap: {
-        id: "Recap", name: "Recap", mode: "Recap", visible: true,
+        id: "Recap", name: "通话回顾", mode: "Recap", visible: true,
         systemPrompt: DEFAULT_PROMPTS.Recap, isDefaultPrompt: true,
         includeTranscript: true, includeRagChunks: false,
         includeCustomInstructions: false, includeDetectedQuestion: false,
@@ -138,7 +139,7 @@ function createDefaultConfigs(): AllActionConfigs {
         isBuiltIn: true,
       },
       AskQuestion: {
-        id: "AskQuestion", name: "Ask", mode: "AskQuestion", visible: true,
+        id: "AskQuestion", name: "向 AI 提问", mode: "AskQuestion", visible: true,
         systemPrompt: DEFAULT_PROMPTS.AskQuestion, isDefaultPrompt: true,
         includeTranscript: true, includeRagChunks: true,
         includeCustomInstructions: true, includeDetectedQuestion: false,

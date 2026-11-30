@@ -27,7 +27,7 @@ pub const UPDATED_EVENT: &str = "automatic_model_updated";
 
 /// Providers whose list is kept: the ones "Automatic" picks a small model from.
 pub fn keeps_list(provider: &str) -> bool {
-    matches!(provider, "openai" | "anthropic" | "gemini" | "groq" | "openrouter")
+    matches!(provider, "openai" | "deepseek" | "anthropic" | "gemini" | "groq" | "openrouter")
 }
 
 /// What identifies the account and endpoint a list was fetched for.
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn only_the_providers_automatic_picks_from_keep_a_list() {
-        for p in ["openai", "anthropic", "gemini", "groq", "openrouter"] {
+        for p in ["openai", "deepseek", "anthropic", "gemini", "groq", "openrouter"] {
             assert!(keeps_list(p), "{p}");
         }
         for p in ["ollama", "lm_studio", "custom", "claude_cli", "codex_cli", "antigravity_cli", "nope"] {

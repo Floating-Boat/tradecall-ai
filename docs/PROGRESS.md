@@ -125,3 +125,29 @@ Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSo
 3. Select `Qwen3.8 实时翻译` for the remote `Them` channel and perform one short, explicitly authorized live call test.
 4. After Qwen is verified, implement the DeepSeek advisory/RAG orchestration slice.
 
+## 2026-11-30 — DeepSeek reply suggestions and Chinese-first UI
+
+### Completed
+
+- Added DeepSeek as a first-class OpenAI-compatible LLM provider with streamed chat completions, model discovery, secure credential lookup, provider switching, and automatic-model catalog support.
+- Kept the endpoint overrideable in `ProviderConfig`; no API key or model ID is embedded in source code.
+- Reworked the built-in “What to Say” prompt for international industrial-equipment sales calls. It produces a concise ready-to-speak answer and explicitly forbids invented prices, specifications, certifications, dates, and commitments.
+- Added the `ReplyKnowledgeRetriever` interface and `NoKnowledgeRetriever` default. The new knowledge-base milestone is intentionally not implemented and the no-op implementation returns no results.
+- Added Chinese text for the first-run wizard, DeepSeek configuration, settings navigation, launcher header, core workspace controls, and built-in live AI actions.
+- Renamed the visible product shell from NexQ to TradeCall AI while preserving upstream package/license identifiers.
+
+### Verification
+
+- `git diff --check`: **PASS**.
+- Rust source parsing through `rustfmt --check`: **PASS for syntax**; the repository has extensive pre-existing formatting differences, so whole-tree format cleanliness is not claimed.
+- `cargo check --lib`: **blocked before application compilation** because the running application held a Tauri build output file (`os error 32`). The application was not closed automatically.
+- Frontend build: **blocked in the Codex execution account** by the known Node 24 `ncrypto::CSPRNG` initialization assertion. The same Node installation works in the user's interactive PowerShell.
+- No DeepSeek or Alibaba Cloud request was made. No credential was read, logged, or committed.
+
+### Next actions
+
+1. In the user's PowerShell, run `npm run build` and then `npm run tauri dev`.
+2. In 设置 → AI 回复模型, select DeepSeek, enter the DeepSeek API key, test the connection, load models, and choose a model.
+3. Perform one short, explicitly authorized reply-suggestion test during a call and record latency and output quality.
+4. Continue translating inherited low-frequency/advanced NexQ panels; the setup and primary TradeCall workflow are Chinese-first in this milestone.
+

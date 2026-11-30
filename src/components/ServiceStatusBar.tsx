@@ -5,7 +5,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import {
   Brain, Mic, MicOff, Volume2, VolumeX, Zap, Cpu,
-  ChevronUp, CheckCircle, Globe, Monitor, HardDrive, Cloud, ArrowUpCircle,
+  ChevronUp, CheckCircle, Globe, Monitor, HardDrive, Cloud, ArrowUpCircle, Sparkles,
 } from "lucide-react";
 import { useConfigStore } from "../stores/configStore";
 import { useStreamStore } from "../stores/streamStore";
@@ -40,6 +40,7 @@ const LLM_LABELS: Record<string, string> = {
   groq: "Groq",
   gemini: "Gemini",
   openrouter: "OpenRouter",
+  deepseek: "DeepSeek",
   custom: "Custom",
   claude_cli: "Claude",
   antigravity_cli: "Antigravity",
@@ -117,6 +118,7 @@ const LLM_PROVIDER_OPTIONS: {
   { value: "ollama", label: "Ollama", IconComponent: Monitor, requiresKey: false, isLocal: true },
   { value: "lm_studio", label: "LM Studio", IconComponent: Monitor, requiresKey: false, isLocal: true },
   { value: "openai", label: "OpenAI", IconComponent: Cloud, requiresKey: true, isLocal: false },
+  { value: "deepseek", label: "DeepSeek", IconComponent: Sparkles, requiresKey: true, isLocal: false },
   { value: "anthropic", label: "Anthropic", IconComponent: Cloud, requiresKey: true, isLocal: false },
   { value: "groq", label: "Groq", IconComponent: Zap, requiresKey: true, isLocal: false },
   { value: "gemini", label: "Gemini", IconComponent: Cloud, requiresKey: true, isLocal: false },

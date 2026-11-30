@@ -1,5 +1,5 @@
 // Sub-PRD 5: Shared OpenAI-compatible client
-// Used by: OpenAI, Groq, OpenRouter, LM Studio
+// Used by: OpenAI, DeepSeek, Groq, OpenRouter, LM Studio
 
 use futures::StreamExt;
 use serde_json::json;
@@ -11,6 +11,10 @@ use super::provider::{
 };
 use super::stream_parser::{LineBuffer, SSEParser};
 use super::thinking::{self, RequestOptions, Sent, ThinkingSetting};
+
+/// Official OpenAI-compatible endpoint. A user-supplied compatible endpoint
+/// can override this through `ProviderConfig.base_url`.
+pub const DEEPSEEK_DEFAULT_BASE_URL: &str = "https://api.deepseek.com";
 
 /// Configuration for an OpenAI-compatible provider instance.
 #[derive(Debug, Clone)]
@@ -308,6 +312,24 @@ pub fn create_openai_client(api_key: &str) -> OpenAICompatClient {
     })
 }
 
+/// Create a DeepSeek client. No model name is fixed here: the caller selects
+/// one from the provider's model list, so model lifecycle changes do not
+/// require a desktop release.
+pub fn create_deepseek_client(api_key: &str, base_url: Option<&str>) -> OpenAICompatClient {
+    OpenAICompatClient::new(OpenAICompatConfig {
+        provider_name: "deepseek".to_string(),
+        base_url: base_url
+            .map(str::trim)
+            .filter(|url| !url.is_empty())
+            .unwrap_or(DEEPSEEK_DEFAULT_BASE_URL)
+            .trim_end_matches('/')
+            .to_string(),
+        auth_header: Some("Authorization".to_string()),
+        auth_value: Some(format!("Bearer {}", api_key)),
+        extra_headers: vec![],
+    })
+}
+
 /// Create a Groq client (api.groq.com)
 pub fn create_groq_client(api_key: &str) -> OpenAICompatClient {
     OpenAICompatClient::new(OpenAICompatConfig {
@@ -362,7 +384,7 @@ mod thinking_tests {
 
     #[test]
     fn auto_sends_nothing_extra() {
-        for provider in ["openai", "groq", "lm_studio", "openrouter"] {
+        for provider in ["openai", "deepseek", "groq", "lm_studio", "openrouter"] {
             let b = body(provider, "some-model", Auto);
             assert!(b.get("reasoning_effort").is_none(), "{provider}");
             assert!(b.get("reasoning").is_none(), "{provider}");
