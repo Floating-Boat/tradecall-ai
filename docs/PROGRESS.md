@@ -153,7 +153,8 @@ Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSo
 
 ### Reply-suggestion prompt refinement
 
-- Changed the TradeCall “回复建议” contract to always return exactly two matching sections: `English:` for the ready-to-speak reply and `中文：` for its faithful Chinese translation.
-- Limited the suggested reply to one best option, normally 1–3 English sentences, with no analysis or alternatives.
+- Changed the TradeCall “回复建议” contract to detect the other party's latest original spoken language and return exactly two matching sections: `对方语言（检测到的语言）` for the ready-to-speak reply and `中文：` for its faithful Chinese translation.
+- The detector is instructed to ignore Chinese translation lines and the user's own speech when deciding the source language, and to fall back to English only when genuinely uncertain.
+- Limited the suggested reply to one best option, normally 1–3 spoken sentences, with no analysis or alternatives.
 - Added a migration rule: saved built-in prompts marked as unmodified automatically receive the new bilingual default, while user-customized prompts remain untouched.
 

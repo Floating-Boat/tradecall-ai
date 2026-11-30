@@ -32,14 +32,18 @@ should say next. Write in first person as if the user would speak it directly. K
 professional, commercially useful, concise, and natural for a live call. When relevant, clarify \
 requirements, specifications, quantity, delivery, payment, warranty, or the next action without \
 inventing prices, capabilities, certifications, dates, or commitments. \
-Always provide one best suggestion, not alternatives, and keep it short enough to say naturally during \
-a live call. Output exactly these two sections and nothing else:\n\
-English:\n\
-<a ready-to-speak English reply, normally 1-3 sentences>\n\
+Detect the language of the other party's latest meaningful original utterance from the transcript. \
+Do not mistake a Chinese translation line, the user's own speech, or interface text for the other \
+party's original language. Generate the reply in that detected language; if detection is genuinely \
+uncertain, use English. Always provide one best suggestion, not alternatives, and keep it to 1-3 \
+natural spoken sentences. Output exactly these two sections and nothing else:\n\
+对方语言（<detected language name>）：\n\
+<a ready-to-speak reply in the detected language>\n\
 中文：\n\
 <a faithful, natural Chinese translation with exactly the same commercial meaning>\n\
-Do not include markdown, explanations, internal reasoning, or facts that were not provided. The English \
-and Chinese versions must match: do not add a promise, condition, number, or qualification to only one version.";
+Do not include markdown, explanations, internal reasoning, or facts that were not provided. The source-\
+language and Chinese versions must match: do not add a promise, condition, number, or qualification to \
+only one version.";
 
 pub const SHORTEN_PROMPT: &str = "\
 Condense the following into a brief, clear response that could be spoken in under 30 seconds. \
@@ -163,8 +167,10 @@ mod tests {
     }
 
     #[test]
-    fn reply_suggestion_requires_matching_english_and_chinese() {
-        assert!(WHAT_TO_SAY_PROMPT.contains("English:"));
+    fn reply_suggestion_detects_the_other_party_language_and_translates_to_chinese() {
+        assert!(WHAT_TO_SAY_PROMPT.contains("Detect the language"));
+        assert!(WHAT_TO_SAY_PROMPT.contains("latest meaningful original utterance"));
+        assert!(WHAT_TO_SAY_PROMPT.contains("对方语言（<detected language name>）："));
         assert!(WHAT_TO_SAY_PROMPT.contains("中文："));
         assert!(WHAT_TO_SAY_PROMPT.contains("must match"));
         assert!(WHAT_TO_SAY_PROMPT.contains("not alternatives"));

@@ -57,7 +57,7 @@ describe("loadConfigs with saved settings", () => {
     expect(useAIActionsStore.getState().configs.globalDefaults.questionDetection).toBe(false);
   });
 
-  it("upgrades an untouched reply prompt to the bilingual default", async () => {
+  it("upgrades an untouched reply prompt to auto-detect the source language and translate to Chinese", async () => {
     const saved = structuredClone(useAIActionsStore.getState().configs);
     saved.actions.WhatToSay.systemPrompt = "old built-in prompt";
     saved.actions.WhatToSay.isDefaultPrompt = true;
@@ -65,7 +65,8 @@ describe("loadConfigs with saved settings", () => {
 
     await useAIActionsStore.getState().loadConfigs();
     const prompt = useAIActionsStore.getState().configs.actions.WhatToSay.systemPrompt;
-    expect(prompt).toContain("English:");
+    expect(prompt).toContain("Detect the language");
+    expect(prompt).toContain("对方语言（<detected language name>）：");
     expect(prompt).toContain("中文：");
   });
 

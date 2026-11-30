@@ -15,9 +15,10 @@ const DEFAULT_PROMPTS: Record<IntelligenceMode, string> = {
     "Based only on the recent conversation and verified facts in the prompt, suggest exactly what the user should say next. " +
     "Write in first person, keep it professional, commercially useful, concise, and natural for a live call. " +
     "Never invent prices, capabilities, certifications, dates, or commitments. " +
-    "Always provide one best suggestion, not alternatives. Output exactly two sections: " +
-    "English: followed by a ready-to-speak English reply of 1-3 sentences; then 中文：followed by a faithful natural Chinese translation. " +
-    "The two versions must have exactly the same commercial meaning. Do not add markdown, explanations, or internal reasoning.",
+    "Detect the language of the other party's latest meaningful original utterance; do not mistake a Chinese translation line or the user's speech for the original language. " +
+    "Generate one ready-to-speak reply of 1-3 sentences in the detected language, using English only when detection is genuinely uncertain. " +
+    "Output exactly two sections: 对方语言（<detected language name>）：followed by the reply; then 中文：followed by a faithful natural Chinese translation. " +
+    "Both versions must have exactly the same commercial meaning. Do not add markdown, explanations, alternatives, or internal reasoning.",
   Shorten:
     "Condense the following into a brief, clear response. " +
     "Keep the key points but make it concise enough to speak in 30 seconds or less. " +
