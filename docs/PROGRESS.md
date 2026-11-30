@@ -151,3 +151,9 @@ Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSo
 3. Perform one short, explicitly authorized reply-suggestion test during a call and record latency and output quality.
 4. Continue translating inherited low-frequency/advanced NexQ panels; the setup and primary TradeCall workflow are Chinese-first in this milestone.
 
+### Reply-suggestion prompt refinement
+
+- Changed the TradeCall “回复建议” contract to always return exactly two matching sections: `English:` for the ready-to-speak reply and `中文：` for its faithful Chinese translation.
+- Limited the suggested reply to one best option, normally 1–3 English sentences, with no analysis or alternatives.
+- Added a migration rule: saved built-in prompts marked as unmodified automatically receive the new bilingual default, while user-customized prompts remain untouched.
+

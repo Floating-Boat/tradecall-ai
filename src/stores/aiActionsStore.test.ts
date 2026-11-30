@@ -56,4 +56,27 @@ describe("loadConfigs with saved settings", () => {
     await useAIActionsStore.getState().loadConfigs();
     expect(useAIActionsStore.getState().configs.globalDefaults.questionDetection).toBe(false);
   });
+
+  it("upgrades an untouched reply prompt to the bilingual default", async () => {
+    const saved = structuredClone(useAIActionsStore.getState().configs);
+    saved.actions.WhatToSay.systemPrompt = "old built-in prompt";
+    saved.actions.WhatToSay.isDefaultPrompt = true;
+    disk.saved = saved;
+
+    await useAIActionsStore.getState().loadConfigs();
+    const prompt = useAIActionsStore.getState().configs.actions.WhatToSay.systemPrompt;
+    expect(prompt).toContain("English:");
+    expect(prompt).toContain("中文：");
+  });
+
+  it("preserves a user-customized reply prompt", async () => {
+    const saved = structuredClone(useAIActionsStore.getState().configs);
+    saved.actions.WhatToSay.systemPrompt = "MY CUSTOM REPLY RULE";
+    saved.actions.WhatToSay.isDefaultPrompt = false;
+    disk.saved = saved;
+
+    await useAIActionsStore.getState().loadConfigs();
+    expect(useAIActionsStore.getState().configs.actions.WhatToSay.systemPrompt)
+      .toBe("MY CUSTOM REPLY RULE");
+  });
 });

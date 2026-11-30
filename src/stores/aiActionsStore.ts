@@ -23,10 +23,19 @@ async function getStore(): Promise<Store> {
 /** Saved settings with any setting or built-in action added since they were saved. */
 function withDefaults(saved: AllActionConfigs): AllActionConfigs {
   const defaults = createDefaultConfigs();
+  const actions = { ...defaults.actions, ...saved.actions };
+  // A built-in prompt that the user never edited follows product upgrades.
+  // Customised prompts are deliberately preserved.
+  for (const [mode, fallback] of Object.entries(defaults.actions)) {
+    const current = saved.actions?.[mode];
+    if (current?.isDefaultPrompt) {
+      actions[mode] = { ...current, systemPrompt: fallback.systemPrompt };
+    }
+  }
   return {
     ...defaults,
     ...saved,
-    actions: { ...defaults.actions, ...saved.actions },
+    actions,
     globalDefaults: { ...defaults.globalDefaults, ...saved.globalDefaults },
   };
 }
@@ -58,7 +67,9 @@ const DEFAULT_PROMPTS: Record<string, string> = {
     "Based only on the recent conversation and verified facts in the prompt, suggest exactly what the user should say next. " +
     "Write in first person, keep it professional, commercially useful, concise, and natural for a live call. " +
     "Never invent prices, capabilities, certifications, dates, or commitments. " +
-    "Output only the words to speak, in the language used by the other party in the latest turn.",
+    "Always provide one best suggestion, not alternatives. Output exactly two sections: " +
+    "English: followed by a ready-to-speak English reply of 1-3 sentences; then 中文：followed by a faithful natural Chinese translation. " +
+    "The two versions must have exactly the same commercial meaning. Do not add markdown, explanations, or internal reasoning.",
   Shorten:
     "Condense the following into a brief, clear response that could be spoken in under 30 seconds. " +
     "Preserve the core message and key points. Remove filler, redundancy, and secondary details. " +
