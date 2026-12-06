@@ -835,6 +835,7 @@ export interface AssistTranscriptSegment {
 }
 
 export interface GenerateAssistOptions {
+  tradecallManualReply?: boolean;
   /** Identifies the stream; defaults to crypto.randomUUID(). */
   requestId?: string;
   /** Segments to use instead of the live transcript store. */

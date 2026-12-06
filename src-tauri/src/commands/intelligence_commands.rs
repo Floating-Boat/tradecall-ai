@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use tauri::{command, AppHandle, Emitter, State};
+use tauri::{command, AppHandle, Emitter, Manager, State};
 
 use crate::intelligence::action_config::{AllActionConfigs, InstructionPresets};
 use crate::intelligence::context_scope::{self, ResolvedScope, TranscriptWindow};
@@ -1077,6 +1077,7 @@ pub async fn generate_assist(
     scope: Option<ResolvedScope>,
     images: Option<Vec<ImageAttachment>>,
     sources: Option<SourceToggles>,
+    tradecall_manual_reply: Option<bool>,
     app_handle: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
@@ -1182,6 +1183,8 @@ pub async fn generate_assist(
     // was asked with and what this meeting's workspace holds. A pill that is off is a lock. Only
     // an answer the user asked for may launch folders or tools (no `sources` at all means
     // automatic: Auto-Answer, summaries, background tasks).
+    let reply_library_requested = tradecall_manual_reply == Some(true)
+        && sources.as_ref().is_some_and(|s| s.library);
     let plan = request_plan(&state, &mode, &scope, sources, &scoped);
     let with_sources = plan.with_sources();
     let (no_library, no_tools) = plan.key_flags();
@@ -1431,6 +1434,53 @@ pub async fn generate_assist(
     } else {
         RagRetrieval::default()
     };
+    // Explicit live Reply only, General scope only. Product evidence stays in the
+    // local source panel and is never appended to any model request in this pilot.
+    if reply_library_requested && mode == "WhatToSay" && past_meeting_id.is_none()
+        && scoped.scope.home == crate::workspace::GENERAL_ID && !is_cancelled(&params)
+    {
+        use crate::intelligence::reply_knowledge::{
+            KnowledgeQuery, LocalReplyConfig, LocalReplyRetriever, ReplyKnowledgeRetriever,
+            CONFIG_FILE, CREDENTIAL_SLOT,
+        };
+        let config = app_handle.path().app_local_data_dir().ok()
+            .and_then(|dir| std::fs::read(dir.join(CONFIG_FILE)).ok())
+            .and_then(|bytes| serde_json::from_slice::<LocalReplyConfig>(&bytes).ok());
+        if let Some(cfg) = config {
+            let key = crate::credentials::CredentialManager::new().get_key(CREDENTIAL_SLOT).ok().flatten();
+            let question_topic = custom_question.as_deref().and_then(crate::intelligence::reply_knowledge::approved_topic);
+            let topic = question_topic.or_else(|| {
+                if !include_transcript { return None; }
+                transcript_text.lines().rev().filter_map(|line| {
+                    let (who, spoken) = line.strip_prefix('[')?.split_once(']')?;
+                    if who.contains("(interim)") || ["You", "User", "Me"].iter().any(|name| who.eq_ignore_ascii_case(name)) { return None; }
+                    Some(spoken)
+                }).take(2).find_map(crate::intelligence::reply_knowledge::approved_topic)
+            });
+            let query = KnowledgeQuery { text: topic.unwrap_or_default().to_owned(), workspace_id: Some(scoped.scope.home.clone()), limit: 2 };
+            let outcome = match key.and_then(|key| LocalReplyRetriever::new(&cfg.endpoint, key).ok()) {
+                Some(client) => client.retrieve(&query).await,
+                None => Err("knowledge unavailable".to_string()),
+            };
+            match outcome {
+                Ok(hits) if !hits.is_empty() => {
+                    for (i, hit) in hits.into_iter().enumerate() {
+                        let label = format!("本机产品资料：{}", hit.source);
+                        emit_activity(&app_handle, &params, SourceActivity::chip_only(
+                            crate::sources::activity::SourceChip {
+                                kind: crate::sources::activity::SourceKind::Notes, label: label.clone(), path: None,
+                            },
+                        ));
+                        rag.chunks.push(RagChunkInfo { source: label, chunk_index: i, text: hit.excerpt, normalized_score: 1.0, raw_score: 1.0 });
+                    }
+                }
+                Ok(_) => emit_activity(&app_handle, &params, notice("本机产品资料未命中；照常生成回复建议。")),
+                Err(_) => emit_activity(&app_handle, &params, notice("本机产品检索暂不可用；照常生成回复建议。")),
+            }
+        }
+    }
+
+
     // Nothing retrieved (no index yet, Ollama unreachable, or no match): include
     // the attached documents directly so the AI still has the meeting context.
     if rag_wanted && rag.context_text.is_empty() {

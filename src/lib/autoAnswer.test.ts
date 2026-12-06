@@ -131,7 +131,7 @@ describe("an answer you ask for", () => {
 
     await runYourAction("WhatToSay");
     expect(cancelGeneration).toHaveBeenCalledWith("auto-1");
-    expect(runUserAction).toHaveBeenCalledWith("WhatToSay", undefined, { sources: { library: true, tools: false } });
+    expect(runUserAction).toHaveBeenCalledWith("WhatToSay", undefined, { sources: { library: true, tools: false }, tradecallManualReply: true });
     expect(vi.mocked(cancelGeneration).mock.invocationCallOrder[0])
       .toBeLessThan(vi.mocked(runUserAction).mock.invocationCallOrder[0]);
   });
@@ -190,7 +190,7 @@ describe("runYourAction and the Knowledge / Tools pills", () => {
   it("Tools on with no server behind it in this workspace is sent as off", async () => {
     setUp("claude_cli", { library: true, tools: true }, { servers: [] });
     await runYourAction("WhatToSay");
-    expect(runUserAction).toHaveBeenCalledWith("WhatToSay", undefined, { sources: { library: true, tools: false } });
+    expect(runUserAction).toHaveBeenCalledWith("WhatToSay", undefined, { sources: { library: true, tools: false }, tradecallManualReply: true });
   });
 
   it("an API provider still sends Knowledge (it works everywhere) and never Tools", async () => {

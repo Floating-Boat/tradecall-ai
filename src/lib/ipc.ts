@@ -286,6 +286,7 @@ export async function generateAssist(
     transcriptSegments: JSON.stringify(segments),
     requestId,
     ...(opts.pastMeetingId ? { pastMeetingId: opts.pastMeetingId } : {}),
+    ...(opts.tradecallManualReply ? { tradecallManualReply: true } : {}),
     // No `sources`: an automatic answer, which never uses personal sources.
     ...(opts.sources ? { sources: opts.sources } : {}),
     // No scope (or `default`): the backend keeps the action's own window.

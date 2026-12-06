@@ -10,6 +10,13 @@ import type { PartyAudioConfig } from "./types";
 import { useTranscriptStore } from "../stores/transcriptStore";
 
 describe("generateAssist", () => {
+  it("only sends the TradeCall retrieval marker when the caller explicitly requests it", async () => {
+    await generateAssist("WhatToSay", undefined, { sources: { library: true, tools: false } });
+    expect(invoke.mock.calls[invoke.mock.calls.length - 1]?.[1]).not.toHaveProperty("tradecallManualReply");
+    await generateAssist("WhatToSay", undefined, { tradecallManualReply: true, sources: { library: true, tools: false } });
+    expect(invoke.mock.calls[invoke.mock.calls.length - 1]?.[1]).toHaveProperty("tradecallManualReply", true);
+  });
+
   beforeEach(() => {
     invoke.mockReset();
     invoke.mockResolvedValue(undefined);

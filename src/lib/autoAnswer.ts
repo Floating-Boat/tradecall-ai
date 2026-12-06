@@ -126,6 +126,7 @@ export function runYourAction(mode: string, question?: string, images?: ImageAtt
     const opts = {
       ...(images && images.length > 0 ? { images } : {}),
       ...(sources ? { sources } : {}),
+      ...(mode === "WhatToSay" ? { tradecallManualReply: true } : {}),
     };
     answer = Object.keys(opts).length > 0 ? runUserAction(mode, question, opts) : runUserAction(mode, question);
   }).then(() => answer);

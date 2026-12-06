@@ -29,6 +29,7 @@ export async function runUserAction(
   customQuestion?: string,
   opts: {
     requestId?: string;
+    tradecallManualReply?: boolean;
     images?: ImageAttachment[];
     /**
      * The Notes / Tools pills when the user asks. Only an answer the user asked
@@ -57,6 +58,7 @@ export async function runUserAction(
       requestId,
       scope,
       images: opts.images,
+      ...(opts.tradecallManualReply ? { tradecallManualReply: true } : {}),
       ...(opts.sources ? { sources: opts.sources } : {}),
     });
   } catch (err) {

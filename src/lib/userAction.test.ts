@@ -36,7 +36,7 @@ describe("runUserAction", () => {
     expect((generateAssist.mock.calls[0][2] as { scope: unknown }).scope).toEqual({
       kind: "all",
       since_ms: null,
-      label: "Whole meeting (first F/U)",
+      label: "Whole meeting (first 跟进问题)",
     });
 
     useStreamStore.getState().recordUserRequest("FollowUp", T0 - 90_000);
@@ -45,7 +45,7 @@ describe("runUserAction", () => {
     expect((generateAssist.mock.calls[1][2] as { scope: unknown }).scope).toEqual({
       kind: "since_last_same",
       since_ms: T0 - 90_000,
-      label: "Since last F/U",
+      label: "Since last 跟进问题",
     });
   });
 
