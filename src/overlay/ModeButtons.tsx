@@ -11,6 +11,7 @@ import { SCREENSHOT_EVENT, takePendingScreenshots } from "../lib/screenCapture";
 import { sendAsk } from "./sendAsk";
 import { DEFAULT_CONTEXT_SCOPE, scopeHint } from "../lib/contextScope";
 import { showToast } from "../stores/toastStore";
+import { aiResponseError } from "../lib/aiResponseError";
 import { ContextScopePicker } from "./ContextScopePicker";
 import { SourcePills } from "../sources/SourcePills";
 import type { IntelligenceMode } from "../lib/types";
@@ -111,7 +112,7 @@ export function ModeButtons() {
         setAskInputVisible((v) => !v);
         return;
       }
-      runYourAction(mode).catch((err) => showToast(err instanceof Error ? err.message : "Couldn't generate AI response", "error"));
+      runYourAction(mode).catch((err) => showToast(aiResponseError(err), "error"));
     },
     [isStreaming, locked, streaming, currentMode]
   );

@@ -90,6 +90,20 @@ describe("Settings ↔ footer sync of the active LLM", () => {
     vi.restoreAllMocks();
   });
 
+  it("shows the saved active model again without reloading the model catalog", () => {
+    useConfigStore.setState({
+      llmProvider: "deepseek",
+      llmModel: "previous-choice",
+      lastModelByProvider: { deepseek: "previous-choice" },
+    });
+
+    render(<LLMSettings />);
+
+    expect(screen.getByText("当前模型（自动保存）")).toBeInTheDocument();
+    expect(screen.getAllByText("previous-choice").length).toBeGreaterThan(0);
+    expect(screen.getByText("已选模型显示在上方；点击“加载模型”可更换。")).toBeInTheDocument();
+  });
+
   it("the Claude panel in Settings activates Claude, and the footer follows", async () => {
     render(
       <>

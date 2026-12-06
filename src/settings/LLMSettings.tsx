@@ -124,6 +124,7 @@ function connectionErrorText(err: unknown): string {
 export function LLMSettings() {
   const llmProvider = useConfigStore((s) => s.llmProvider);
   const llmModel = useConfigStore((s) => s.llmModel);
+  const lastModelByProvider = useConfigStore((s) => s.lastModelByProvider);
   const setConfigModel = useConfigStore((s) => s.setLLMModel);
   const activateLLMProvider = useConfigStore((s) => s.activateLLMProvider);
   const verifiedCloudProviders = useConfigStore((s) => s.verifiedCloudProviders);
@@ -284,8 +285,13 @@ export function LLMSettings() {
   };
 
   const handleProviderChange = (provider: LLMProviderType) => {
+    const config = useConfigStore.getState();
     setSelectedProvider(provider);
-    setSelectedModel("");
+    setSelectedModel(
+      provider === config.llmProvider
+        ? config.llmModel
+        : config.lastModelByProvider[provider] || "",
+    );
     setModels([]);
     setOpenRouterModels([]);
     setConnectionStatus("idle");
@@ -297,6 +303,9 @@ export function LLMSettings() {
     if (!apiKey) return;
     try {
       await storeApiKey(selectedProvider, apiKey);
+      if (selectedProvider === useConfigStore.getState().llmProvider) {
+        await setLLMProvider(buildProviderConfig());
+      }
       setKeyStatusMap((prev) => ({ ...prev, [selectedProvider]: true }));
     } catch {
       showToast("Failed to save API key", "error");
@@ -408,8 +417,10 @@ export function LLMSettings() {
         model: selectedModel,
         providerConfig: buildProviderConfig(),
       });
+      setSelectedModel(useConfigStore.getState().llmModel);
+      showToast(`${PROVIDER_DISPLAY[selectedProvider]?.label || selectedProvider} 已启用`, "success");
     } catch (e) {
-      showToast(`Couldn't switch the AI provider: ${e instanceof Error ? e.message : String(e)}`, "error");
+      showToast(`无法启用 AI 服务：${e instanceof Error ? e.message : String(e)}`, "error");
     }
   };
 
@@ -431,8 +442,8 @@ export function LLMSettings() {
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {!isCliAgent(llmProvider) && !llmModel
-              ? "Select a provider, test connection, and load models below"
-              : "NexQ answers with this provider"}
+              ? "请在下方选择服务商、测试连接并选择模型"
+              : "AI 回复将使用此服务商和模型"}
           </p>
         </div>
       </div>
@@ -447,7 +458,7 @@ export function LLMSettings() {
 
       {/* Provider Selection */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-        <h3 className="mb-3 text-sm font-semibold text-primary/80">API & local providers</h3>
+        <h3 className="mb-3 text-sm font-semibold text-primary/80">API 与本地模型服务</h3>
         <div className="grid grid-cols-4 gap-2.5">
           {ALL_PROVIDERS.map((pType) => {
             const display = PROVIDER_DISPLAY[pType];
@@ -486,14 +497,15 @@ export function LLMSettings() {
       {!isCliProvider && selectedProvider !== llmProvider && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
           <p className="text-xs text-muted-foreground">
-            Viewing {selectedLabel}. NexQ is using {inUseLabel}.
+            正在配置 {selectedLabel}，当前使用的是 {inUseLabel}。
           </p>
           <button
             type="button"
             onClick={handleActivate}
-            className="shrink-0 rounded-lg border border-primary/30 bg-background px-3.5 py-2 text-sm font-medium text-primary transition-all duration-150 hover:bg-primary/10 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            disabled={!selectedModel}
+            className="shrink-0 rounded-lg border border-primary/30 bg-background px-3.5 py-2 text-sm font-medium text-primary transition-all duration-150 hover:bg-primary/10 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            Use {selectedLabel}
+            启用 {selectedLabel}
           </button>
         </div>
       )}
@@ -501,7 +513,7 @@ export function LLMSettings() {
       {/* API Key Input (for cloud providers) */}
       {requiresApiKey && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-          <h3 className="mb-3 text-sm font-semibold text-primary/80">API Key</h3>
+          <h3 className="mb-3 text-sm font-semibold text-primary/80">API 密钥</h3>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <input
@@ -509,7 +521,7 @@ export function LLMSettings() {
                 value={apiKey}
                 onChange={(e) => setApiKeyValue(e.target.value)}
                 onBlur={handleSaveApiKey}
-                placeholder={`Enter ${PROVIDER_DISPLAY[selectedProvider]?.label || selectedProvider} API key`}
+                placeholder={`输入 ${PROVIDER_DISPLAY[selectedProvider]?.label || selectedProvider} API Key`}
                 maxLength={256}
                 className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
               />
@@ -525,7 +537,7 @@ export function LLMSettings() {
             </div>
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Stored securely in your system keychain
+            移开输入框后自动保存并立即生效；密钥会安全存储在系统凭据中。
           </p>
         </div>
       )}
@@ -598,7 +610,7 @@ export function LLMSettings() {
       {/* Connection Test & Model Loading (the CLI agents have their own above) */}
       {!isCliProvider && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-          <h3 className="mb-3 text-sm font-semibold text-primary/80">Connection</h3>
+          <h3 className="mb-3 text-sm font-semibold text-primary/80">连接与模型</h3>
           <div className="flex items-center gap-2">
             <button
               onClick={handleTestConnection}
@@ -606,7 +618,7 @@ export function LLMSettings() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-border/50 bg-background px-4 py-2 text-sm font-medium text-foreground transition-all duration-150 hover:bg-accent hover:-translate-y-px active:translate-y-px active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:active:scale-100 cursor-pointer"
             >
               {connectionStatus === "testing" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wifi className="h-3.5 w-3.5" />}
-              Test Connection
+              测试连接
             </button>
             <button
               onClick={handleLoadModels}
@@ -614,7 +626,7 @@ export function LLMSettings() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-border/50 bg-background px-4 py-2 text-sm font-medium text-foreground transition-all duration-150 hover:bg-accent hover:-translate-y-px active:translate-y-px active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:active:scale-100 cursor-pointer"
             >
               {modelsLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-              Load Models
+              加载模型
             </button>
             {connectionStatus === "success" && (
               <div className="flex items-center gap-1 text-success">
@@ -635,7 +647,18 @@ export function LLMSettings() {
       {/* Model Selection (the CLI agents use their Fast / Deep settings instead) */}
       {!isCliProvider && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-          <h3 className="mb-3 text-sm font-semibold text-primary/80">Model</h3>
+          <h3 className="mb-3 text-sm font-semibold text-primary/80">模型</h3>
+          {(selectedModel || (selectedProvider === llmProvider ? llmModel : lastModelByProvider[selectedProvider])) && (
+            <div className="mb-3 flex items-center justify-between rounded-lg border border-success/25 bg-success/5 px-4 py-3">
+              <div>
+                <p className="text-xs text-muted-foreground">当前模型（自动保存）</p>
+                <p className="mt-0.5 text-sm font-medium text-foreground">
+                  {selectedModel || (selectedProvider === llmProvider ? llmModel : lastModelByProvider[selectedProvider])}
+                </p>
+              </div>
+              <CheckCircle className="h-4 w-4 text-success" aria-hidden="true" />
+            </div>
+          )}
           {selectedProvider === "openrouter" && openRouterModels.length > 0 ? (
             <OpenRouterModelCatalog models={openRouterModels} />
           ) : models.length > 0 ? (
@@ -644,7 +667,7 @@ export function LLMSettings() {
               onChange={(e) => handleModelSelect(e.target.value)}
               className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 cursor-pointer"
             >
-              <option value="">Select a model...</option>
+              <option value="">选择模型…</option>
               {models.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}{m.context_window ? ` (${Math.round(m.context_window / 1000)}K ctx)` : ""}
@@ -654,7 +677,9 @@ export function LLMSettings() {
           ) : (
             <div className="rounded-lg border border-border/30 bg-accent/20 px-4 py-3">
               <p className="text-xs text-muted-foreground">
-                {modelsError || (modelsLoading ? "Loading models..." : 'Click "Load Models" to fetch available models')}
+                {modelsError || (modelsLoading ? "正在加载模型…" : selectedModel
+                  ? "已选模型显示在上方；点击“加载模型”可更换。"
+                  : '尚未选择模型。请先点击“加载模型”，再从列表中选择；选择后会自动保存。')}
               </p>
             </div>
           )}
@@ -664,14 +689,14 @@ export function LLMSettings() {
       {/* Thinking (how long the model reasons before answering) + advanced request JSON */}
       {!isCliProvider && <ThinkingSettings key={selectedProvider} provider={selectedProvider} />}
 
-      {/* Use button: only when this is not the provider in use (CLI agents: disabled while unusable) */}
-      {selectedProvider !== llmProvider && (
+      {/* CLI agents retain their own activation flow. */}
+      {isCliProvider && selectedProvider !== llmProvider && (
         <button
           disabled={cliUnusable}
           onClick={handleActivate}
-          className="w-full rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-medium text-primary transition-all duration-150 hover:bg-primary/10 hover:-translate-y-px active:translate-y-px active:scale-[0.99] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:active:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="w-full rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-medium text-primary transition-all duration-150 hover:bg-primary/10 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Use {selectedLabel} for AI responses
+          使用 {selectedLabel} 生成 AI 回复
         </button>
       )}
     </div>

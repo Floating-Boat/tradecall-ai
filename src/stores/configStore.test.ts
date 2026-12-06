@@ -255,6 +255,16 @@ describe("configStore: CLI agent config", () => {
     expect(store.getState().llmModel).toBe("");
   });
 
+  it("does not activate an API provider until a model has been selected", async () => {
+    const store = await freshStore();
+    store.setState({ llmProvider: "ollama", llmModel: "local-model", lastModelByProvider: {} });
+
+    await expect(store.getState().activateLLMProvider("deepseek")).rejects.toThrow(/选择一个模型/);
+
+    expect(invoke).not.toHaveBeenCalledWith("set_llm_provider", expect.anything());
+    expect(store.getState().llmProvider).toBe("ollama");
+  });
+
   it("activating Codex with a catalog and an empty Fast model fills the slot with the first listed model", async () => {
     const store = await freshStore();
     store.setState({ llmProvider: "claude_cli", llmModel: "haiku" });

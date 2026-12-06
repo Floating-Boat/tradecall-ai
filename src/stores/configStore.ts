@@ -638,6 +638,14 @@ export const useConfigStore = create<ConfigState>((set) => ({
   activateLLMProvider: (provider, options = {}) => enqueueProviderChange(async () => {
     const ipc = await import("../lib/ipc");
     const before = useConfigStore.getState();
+    const model = isCliAgent(provider)
+      ? cliSlotModel(before.cliAgentConfigs[provider], before.cliAgentModels[provider])
+      : options.model || before.lastModelByProvider[provider] || "";
+    // Never switch an API/local provider into an unusable state or let it
+    // accidentally inherit the previous provider's model.
+    if (!model && !isCliAgent(provider)) {
+      throw new Error("请先加载并选择一个模型，再启用该 AI 服务。");
+    }
     let providerConfig = options.providerConfig;
     if (providerConfig == null) providerConfig = await storedProviderConfig(provider);
     await ipc.setLLMProvider(providerConfig);
@@ -647,10 +655,6 @@ export const useConfigStore = create<ConfigState>((set) => ({
     if (!verified.includes(provider)) useConfigStore.getState().setVerifiedCloudProviders([...verified, provider]);
     // A CLI agent ignores the model (Fast / Deep come from its settings) but the
     // backend needs one: its Fast model fills the slot.
-    const state = useConfigStore.getState();
-    const model = isCliAgent(provider)
-      ? cliSlotModel(state.cliAgentConfigs[provider], state.cliAgentModels[provider])
-      : options.model || before.lastModelByProvider[provider] || "";
     // Without a model, an agent's Fast model must not carry over to the new provider,
     // and an agent with no model yet must not inherit the previous provider's.
     if (model || isCliAgent(provider) || isCliAgent(before.llmProvider)) {
@@ -1594,7 +1598,7 @@ export const useConfigStore = create<ConfigState>((set) => ({
       const loadedLLMProvider = llmProvider ?? "ollama";
       const loadedLLMModel = isCliAgent(loadedLLMProvider)
         ? cliSlotModel(cliAgentConfigs[loadedLLMProvider], cliAgentModels[loadedLLMProvider])
-        : (llmModel ?? "");
+        : (llmModel ?? lastModelByProvider[loadedLLMProvider] ?? "");
       if (loadedLLMProvider) {
         import("../lib/ipc").then(async ({ setLLMProvider: ipcSetLLM, setActiveModel: ipcSetModel }) => {
           try {

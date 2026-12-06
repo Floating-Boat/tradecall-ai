@@ -158,3 +158,28 @@ Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSo
 - Limited the suggested reply to one best option, normally 1–3 spoken sentences, with no analysis or alternatives.
 - Added a migration rule: saved built-in prompts marked as unmodified automatically receive the new bilingual default, while user-customized prompts remain untouched.
 
+## 2026-11-30 — DeepSeek 模型配置回显与错误提示修复
+
+### Completed
+
+- 根据应用日志定位 `Couldn't generate AI response`：DeepSeek 已启用，但活动模型为空；后端实际返回 `No active model selected`，前端此前丢弃了 Tauri 的字符串错误。
+- 回复建议与问题卡片现在保留后端错误，并对未选模型、鉴权失败、余额/额度不足和限流给出中文提示。
+- 模型选择继续采用自动保存；重新进入设置时，即使模型目录尚未重新加载，也会显示当前已保存模型。
+- 在服务商之间切换查看时，会恢复各服务商上次选择的模型，而不是把选择框清空。
+- DeepSeek API Key 失焦后自动保存；如果 DeepSeek 正在使用，新密钥会立即同步到后端。
+- 模型 ID 仍来自服务商模型目录，没有在产品代码中硬编码默认模型。
+
+### Verification
+
+- 日志检查：**PASS**。确认 2026-11-30 22:36:59 启用了 DeepSeek，且此前没有任何 `Active model set to` 记录。
+- 静态代码检查：**PASS**。确认模型回显、自动保存说明、错误映射和恢复逻辑均已写入。
+- 前端自动测试与构建：**受执行环境限制未运行**。Codex 沙箱中的 Node 24 在 npm 启动时触发既有 `ncrypto::CSPRNG` 断言；同一 Node 安装在用户 PowerShell 中可运行。
+- 没有调用 DeepSeek 或阿里云付费接口，没有读取或输出任何 Token。
+
+### Manual acceptance
+
+1. 在用户 PowerShell 中重新启动 `npm run tauri dev`。
+2. 打开“设置 → AI 回复模型 → DeepSeek”，点击“加载模型”并选择一个模型。
+3. 离开设置后重新进入，确认出现“当前模型（自动保存）”且名称保持不变。
+4. 开始一次测试通话，点击“回复建议”；若失败，界面应显示具体中文原因，而不是统一英文错误。
+

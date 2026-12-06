@@ -9,6 +9,14 @@ import {
   supportsThinking,
 } from "../lib/llmRequestOptions";
 
+const THINKING_LABELS: Record<string, string> = {
+  auto: "自动",
+  off: "关闭",
+  low: "低",
+  medium: "中",
+  high: "高",
+};
+
 /**
  * Per-provider "Thinking" choice, plus (Ollama, LM Studio, OpenRouter, custom)
  * an advanced "Extra request JSON" merged into the request. Both are saved with
@@ -40,7 +48,7 @@ export function ThinkingSettings({ provider }: { provider: LLMProviderType }) {
     <div className="space-y-4 rounded-xl border border-border/30 bg-card/50 p-5">
       <div>
         <label htmlFor={selectId} className="mb-1.5 block text-sm font-semibold text-primary/80">
-          Thinking
+          思考强度
         </label>
         <select
           id={selectId}
@@ -51,12 +59,12 @@ export function ThinkingSettings({ provider }: { provider: LLMProviderType }) {
         >
           {THINKING_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {THINKING_LABELS[o.value] ?? o.label}
             </option>
           ))}
         </select>
         <p id={hintId} className="mt-1.5 text-xs text-muted-foreground">
-          Off answers faster. Not every model supports it; NexQ falls back automatically.
+          关闭时回复更快。并非所有模型都支持此选项；不支持时系统会自动兼容。
         </p>
       </div>
 

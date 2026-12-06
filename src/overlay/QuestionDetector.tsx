@@ -11,6 +11,7 @@ import { useTranscriptStore } from "../stores/transcriptStore";
 import { useAIActionsStore } from "../stores/aiActionsStore";
 import { useQuestionStore } from "../stores/questionStore";
 import { showToast } from "../stores/toastStore";
+import { aiResponseError } from "../lib/aiResponseError";
 import type { DetectedQuestion, TranscriptSegment, TranscriptUpdateEvent } from "../lib/types";
 
 /**
@@ -222,7 +223,7 @@ export function QuestionDetector() {
     runYourAction("Assist", question.text).catch((err) => {
       // No answer came, so it stays a card to click.
       useQuestionStore.getState().holdBack(question.segmentId, question.text);
-      showToast(String(err).includes(REFUSED) ? "Another answer is still running" : "Couldn't generate AI response", "error");
+      showToast(String(err).includes(REFUSED) ? "另一个 AI 回复仍在生成中" : aiResponseError(err), "error");
     });
   }, [questions]);
 

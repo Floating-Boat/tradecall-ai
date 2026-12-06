@@ -36,19 +36,19 @@ describe("ThinkingSettings", () => {
   });
   afterEach(() => cleanup());
 
-  it("offers Auto, Off, Low and High, starting on Auto, with the hint", () => {
+  it("offers the localized thinking choices, starting on Auto, with the hint", () => {
     render(<ThinkingSettings provider="ollama" />);
-    const select = screen.getByLabelText("Thinking") as HTMLSelectElement;
+    const select = screen.getByLabelText("思考强度") as HTMLSelectElement;
     expect(select.value).toBe("auto");
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(["Auto", "Off", "Low", "High"]);
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(["自动", "关闭", "低", "高"]);
     expect(
-      screen.getByText("Off answers faster. Not every model supports it; NexQ falls back automatically."),
+      screen.getByText("关闭时回复更快。并非所有模型都支持此选项；不支持时系统会自动兼容。"),
     ).toBeInTheDocument();
   });
 
   it("a choice persists with its provider and is applied to the active provider", async () => {
     render(<ThinkingSettings provider="ollama" />);
-    fireEvent.change(screen.getByLabelText("Thinking"), { target: { value: "off" } });
+    fireEvent.change(screen.getByLabelText("思考强度"), { target: { value: "off" } });
 
     expect(useConfigStore.getState().llmThinking).toEqual({ ollama: "off" });
     await waitFor(() => expect(saved.get("llmThinking")).toEqual({ ollama: "off" }));
@@ -58,7 +58,7 @@ describe("ThinkingSettings", () => {
     );
 
     // Back to Auto leaves nothing behind: the config is what it was before the setting.
-    fireEvent.change(screen.getByLabelText("Thinking"), { target: { value: "auto" } });
+    fireEvent.change(screen.getByLabelText("思考强度"), { target: { value: "auto" } });
     expect(useConfigStore.getState().llmThinking).toEqual({});
     await waitFor(() =>
       expect(ipc.setLLMProvider).toHaveBeenLastCalledWith(JSON.stringify({ provider_type: "ollama" })),
@@ -67,7 +67,7 @@ describe("ThinkingSettings", () => {
 
   it("a provider that is not active is not re-applied (it is used when activated)", async () => {
     render(<ThinkingSettings provider="groq" />);
-    fireEvent.change(screen.getByLabelText("Thinking"), { target: { value: "low" } });
+    fireEvent.change(screen.getByLabelText("思考强度"), { target: { value: "low" } });
     await waitFor(() => expect(saved.get("llmThinking")).toEqual({ groq: "low" }));
     expect(ipc.setLLMProvider).not.toHaveBeenCalled();
   });
@@ -75,7 +75,7 @@ describe("ThinkingSettings", () => {
   it("shows the saved choice of the provider it is for", () => {
     useConfigStore.setState({ llmThinking: { openai: "high", ollama: "off" } });
     render(<ThinkingSettings provider="openai" />);
-    expect((screen.getByLabelText("Thinking") as HTMLSelectElement).value).toBe("high");
+    expect((screen.getByLabelText("思考强度") as HTMLSelectElement).value).toBe("high");
   });
 
   it("offers the extra JSON only to providers that take it, collapsed by default", () => {
