@@ -1,6 +1,6 @@
-# TradeCall AI project overview
+# DealLingo project overview
 
-TradeCall AI is a Windows 11 desktop assistant for human-led international trade calls. It captures the local microphone and the remote call audio routed through Microsoft Phone Link, shows low-latency source-language and Simplified Chinese subtitles, and provides evidence-aware bilingual reply suggestions. It does not place calls, speak for the user, or make commercial commitments automatically.
+DealLingo is a Windows 11 desktop assistant for human-led international trade calls. It captures the local microphone and the remote call audio routed through Microsoft Phone Link, shows low-latency source-language and Simplified Chinese subtitles, and provides evidence-aware bilingual reply suggestions. It does not place calls, speak for the user, or make commercial commitments automatically.
 
 ## Phase-one runtime
 

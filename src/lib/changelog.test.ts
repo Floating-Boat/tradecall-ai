@@ -8,30 +8,30 @@ import {
   releasesBetween,
 } from "./changelog";
 
-const SAMPLE = `# [2.34.0](https://github.com/naxhq/NexQ/compare/v2.33.0...v2.34.0) (2026-11-05)
+const SAMPLE = `# [2.34.0](https://github.com/Floating-Boat/tradecall-ai/compare/v2.33.0...v2.34.0) (2026-11-05)
 
 
 ### Bug Fixes
 
-* **llm:** a custom endpoint shows its real error ([#79](https://github.com/naxhq/NexQ/issues/79)) ([010a632](https://github.com/naxhq/NexQ/commit/010a632)), closes [#78](https://github.com/naxhq/NexQ/issues/78)
+* **llm:** a custom endpoint shows its real error ([#79](https://github.com/Floating-Boat/tradecall-ai/issues/79)) ([010a632](https://github.com/Floating-Boat/tradecall-ai/commit/010a632)), closes [#78](https://github.com/Floating-Boat/tradecall-ai/issues/78)
 
 
 ### Features
 
-* **stt:** Auto-Answer replies as soon as the speaker finished ([#77](https://github.com/naxhq/NexQ/issues/77)) ([7127c1b](https://github.com/naxhq/NexQ/commit/7127c1b))
-# [2.33.0](https://github.com/naxhq/NexQ/compare/v2.32.0...v2.33.0) (2026-11-04)
+* **stt:** Auto-Answer replies as soon as the speaker finished ([#77](https://github.com/Floating-Boat/tradecall-ai/issues/77)) ([7127c1b](https://github.com/Floating-Boat/tradecall-ai/commit/7127c1b))
+# [2.33.0](https://github.com/Floating-Boat/tradecall-ai/compare/v2.32.0...v2.33.0) (2026-11-04)
 
 
 ### Performance Improvements
 
-* remove a slow path ([24b4598](https://github.com/naxhq/NexQ/commit/24b4598))
+* remove a slow path ([24b4598](https://github.com/Floating-Boat/tradecall-ai/commit/24b4598))
 
-## [2.29.1](https://github.com/naxhq/NexQ/compare/v2.29.0...v2.29.1) (2026-10-31)
+## [2.29.1](https://github.com/Floating-Boat/tradecall-ai/compare/v2.29.0...v2.29.1) (2026-10-31)
 
 
 ### Bug Fixes
 
-* **overlay:** \`Esc\` closes the panel ([abc1234](https://github.com/naxhq/NexQ/commit/abc1234))
+* **overlay:** \`Esc\` closes the panel ([abc1234](https://github.com/Floating-Boat/tradecall-ai/commit/abc1234))
 `;
 
 describe("parseChangelog", () => {

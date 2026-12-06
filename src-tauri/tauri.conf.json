@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "NexQ",
+  "productName": "DealLingo",
   "version": "3.0.0",
   "identifier": "com.nexq.app",
   "build": {
@@ -16,7 +16,7 @@
     "windows": [
       {
         "label": "launcher",
-        "title": "NexQ",
+        "title": "DealLingo",
         "width": 900,
         "height": 650,
         "minWidth": 700,
@@ -28,7 +28,7 @@
       },
       {
         "label": "overlay",
-        "title": "NexQ Overlay",
+        "title": "DealLingo Overlay",
         "width": 500,
         "height": 700,
         "minWidth": 400,
@@ -47,7 +47,7 @@
       "id": "main",
       "iconPath": "icons/icon.png",
       "iconAsTemplate": false,
-      "tooltip": "NexQ — AI Meeting Assistant"
+      "tooltip": "DealLingo — AI Meeting Assistant"
     },
     "security": {
       "csp": null,
@@ -83,7 +83,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMzM0VGQzk0QTQwN0UyOUEKUldTYTRnZWtsUHcrTXcxenlTdlRkZGVtWEgwVUZlMmZxOWRzNktwWGZFeWxCVGY5R2Jycml2bFIK",
       "endpoints": [
-        "https://github.com/naxhq/NexQ/releases/latest/download/latest.json"
+        "https://github.com/Floating-Boat/tradecall-ai/releases/latest/download/latest.json"
       ]
     }
   }

@@ -53,7 +53,7 @@ export function ReadyStep({
           设置完成
         </h2>
         <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          TradeCall AI 已可以开始辅助您的外贸通话。
+          DealLingo 已可以开始辅助您的外贸通话。
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           使用转写或录音前，请确认符合当地法律并告知通话参与者。

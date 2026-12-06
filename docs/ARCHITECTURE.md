@@ -1,4 +1,4 @@
-# TradeCall AI architecture
+# DealLingo architecture
 
 Status: target architecture based on NexQ 3.0.0 source audit  
 Date: 2026-11-29
@@ -7,7 +7,7 @@ The original NexQ architecture document is preserved as `UPSTREAM_ARCHITECTURE.m
 
 ## 1. Reused foundation
 
-TradeCall AI retains the upstream Tauri 2 desktop structure:
+DealLingo retains the upstream Tauri 2 desktop structure:
 
 - React 18 + TypeScript + Vite frontend;
 - Rust/Tokio Tauri backend;
@@ -86,7 +86,7 @@ Every provider call records provider, model, request ID, start/end, latency, out
 
 The upstream application stores data under the Tauri application data directory (`%APPDATA%\com.nexq.app` for the current identifier) and additional local model data under `%LOCALAPPDATA%\NexQ`.
 
-Before product migration, TradeCall AI needs a new identifier and a versioned data root. Recommended logical layout:
+Before product migration, DealLingo needs a new identifier and a versioned data root. Recommended logical layout:
 
 ```text
 TradeCallAIData/

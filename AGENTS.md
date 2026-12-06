@@ -1,8 +1,8 @@
-# TradeCall AI repository instructions
+# DealLingo repository instructions
 
 ## Product scope
 
-This repository is a TradeCall AI derivative of NexQ. The product assists a human foreign-trade salesperson during cross-language calls; it does not place calls, impersonate the user, or speak to the customer automatically.
+This repository is a DealLingo derivative of NexQ. The product assists a human foreign-trade salesperson during cross-language calls; it does not place calls, impersonate the user, or speak to the customer automatically.
 
 The current milestone is source audit and Phone Link audio feasibility. Do not begin broad product development until the Phone Link audio gate has been tested on real Windows 11 and Android hardware.
 

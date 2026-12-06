@@ -100,7 +100,7 @@ export function ThinkingSettings({ provider }: { provider: LLMProviderType }) {
               </p>
             ) : (
               <p className="mt-1.5 text-xs text-muted-foreground">
-                A JSON object merged into each request after NexQ's own fields.
+                A JSON object merged into each request after DealLingo's own fields.
                 {provider === "ollama" ? ' "options" is merged key by key.' : ""} "model", "messages" and "stream"
                 are ignored.
               </p>

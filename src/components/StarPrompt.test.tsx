@@ -56,7 +56,7 @@ describe("StarPrompt", () => {
   it("shows the title, body and exactly three actions, with no close button", () => {
     render(<StarPrompt />);
     const region = screen.getByRole("region", { name: STAR_PROMPT_TITLE });
-    expect(STAR_PROMPT_TITLE).toBe("Is NexQ working for you?");
+    expect(STAR_PROMPT_TITLE).toBe("Is DealLingo working for you?");
     expect(region).toHaveTextContent("It's free and open source. A star on GitHub helps other people find it.");
     expect(STAR_PROMPT_BODY).not.toMatch(/[—–]/);
     const buttons = screen.getAllByRole("button").map((b) => b.textContent);
@@ -84,7 +84,7 @@ describe("StarPrompt", () => {
     await flush();
 
     expect(shell.open).toHaveBeenCalledWith(NEXQ_REPO_URL);
-    expect(NEXQ_REPO_URL).toBe("https://github.com/naxhq/NexQ");
+    expect(NEXQ_REPO_URL).toBe("https://github.com/Floating-Boat/tradecall-ai");
     expect(prompt.acknowledge).toHaveBeenCalled();
     expect(onCard(STAR_PROMPT_THANKS)).toHaveLength(1);
     expect(STAR_PROMPT_THANKS).toBe("Thanks. GitHub is open in your browser.");
@@ -103,7 +103,7 @@ describe("StarPrompt", () => {
     await flush();
 
     expect(shell.open).toHaveBeenCalledWith(NEXQ_NEW_ISSUE_URL);
-    expect(NEXQ_NEW_ISSUE_URL).toBe("https://github.com/naxhq/NexQ/issues/new/choose");
+    expect(NEXQ_NEW_ISSUE_URL).toBe("https://github.com/Floating-Boat/tradecall-ai/issues/new/choose");
     expect(prompt.acknowledge).toHaveBeenCalled();
     expect(onCard(STAR_PROMPT_THANKS)).toHaveLength(0);
     await advance(250);

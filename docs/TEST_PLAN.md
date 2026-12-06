@@ -1,4 +1,4 @@
-# TradeCall AI test plan
+# DealLingo test plan
 
 Date: 2026-11-29
 

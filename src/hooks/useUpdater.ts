@@ -52,7 +52,7 @@ export const MEETING_END_TIMEOUT_MS = 60_000;
 export const UPDATE_CHECK_LIMIT_MS = 8_000;
 export const UPDATE_DOWNLOAD_LIMIT_MS = 120_000;
 
-export const RELEASES_URL = "https://github.com/naxhq/NexQ/releases";
+export const RELEASES_URL = "https://github.com/Floating-Boat/tradecall-ai/releases";
 
 export function releaseNotesUrl(version: string): string {
   return `${RELEASES_URL}/tag/v${version}`;
@@ -259,12 +259,12 @@ export async function endMeetingFromThisWindow(): Promise<boolean> {
 }
 
 /**
- * Install the downloaded update now; NexQ exits and relaunches on the new
+ * Install the downloaded update now; DealLingo exits and relaunches on the new
  * version. If a meeting is running, confirm first and end it in every window
  * before installing. Never installs if the meeting didn't end cleanly.
  */
 export async function restartToUpdate(): Promise<void> {
-  // From here until it fails or is cancelled, NexQ is on its way out: other
+  // From here until it fails or is cancelled, DealLingo is on its way out: other
   // notices (the star prompt) must not appear in between.
   useUpdaterStore.getState().setInstalling(true);
   try {
@@ -289,7 +289,7 @@ async function installAfterEndingMeeting(): Promise<void> {
   if (!inDemo && useMeetingStore.getState().activeMeeting) {
     const { confirm } = await import("@tauri-apps/plugin-dialog");
     const ok = await confirm(
-      "Your meeting will be saved, then NexQ restarts on the new version.",
+      "Your meeting will be saved, then DealLingo restarts on the new version.",
       {
         title: "End meeting and update?",
         kind: "warning",

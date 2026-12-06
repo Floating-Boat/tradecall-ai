@@ -70,7 +70,7 @@ pub fn folder_problem_with(path: &Path, protected: &Protected) -> Option<String>
     }
     let private = resolve(&protected.private, true);
     if private.starts_with(&folder) || folder.starts_with(&private) {
-        return Some("This folder holds NexQ's private files, so it can't be a notes folder.".into());
+        return Some("This folder holds DealLingo's private files, so it can't be a notes folder.".into());
     }
     if let Some(home) = protected.home.as_deref().map(|h| resolve(h, true)) {
         if folder == home {

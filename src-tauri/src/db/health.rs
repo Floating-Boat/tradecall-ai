@@ -1,5 +1,5 @@
 //! Opening the database safely. When the file can't be used (damaged, written
-//! by a newer NexQ, in use by another program), nothing is created, upgraded or
+//! by a newer DealLingo, in use by another program), nothing is created, upgraded or
 //! overwritten: the app starts without it, says why, and offers the copies it
 //! already has. A recovery puts the old files aside under new names (it never
 //! deletes) and is finished on the next start even if the power went out
@@ -73,7 +73,7 @@ pub fn plain_io(e: &std::io::Error) -> String {
     use std::io::ErrorKind::*;
     match (e.raw_os_error(), e.kind()) {
         (Some(32) | Some(33), _) => "it is open in another program".to_string(),
-        (_, PermissionDenied) => "NexQ is not allowed to read it".to_string(),
+        (_, PermissionDenied) => "DealLingo is not allowed to read it".to_string(),
         (_, NotFound) => "it is not there".to_string(),
         _ => {
             let text = e.to_string();
@@ -165,7 +165,7 @@ pub fn probe(path: &Path) -> Result<(), (ProblemKind, String)> {
     if version > top_version() {
         return Err((
             ProblemKind::Newer,
-            format!("Your meetings were saved by a newer NexQ (data version {version}; this one understands up to {})", top_version()),
+            format!("Your meetings were saved by a newer DealLingo (data version {version}; this one understands up to {})", top_version()),
         ));
     }
     Ok(())
@@ -255,7 +255,7 @@ fn aside_name(stamp: u64, suffix: &str) -> String {
 /// [`resume_pending`]); the app restarts afterwards.
 pub fn restore_copy(dir: &Path, name: &str, stamp: u64, kind: ProblemKind) -> Result<(), String> {
     if !list_backups(dir).iter().any(|b| b.name == name) {
-        return Err("That copy is not one NexQ can restore from".to_string());
+        return Err("That copy is not one DealLingo can restore from".to_string());
     }
     still_needed(dir, kind)?;
     write_marker(dir, &Pending { action: "restore".into(), source: Some(name.to_string()), stamp, phase: planned() })?;
@@ -267,7 +267,7 @@ pub fn restore_copy(dir: &Path, name: &str, stamp: u64, kind: ProblemKind) -> Re
 fn still_needed(dir: &Path, kind: ProblemKind) -> Result<(), String> {
     match probe(&dir.join(DB_NAME)) {
         Ok(()) if kind != ProblemKind::UpgradeFailed => {
-            Err("Your meetings file opens fine now, so nothing was changed. Restart NexQ.".to_string())
+            Err("Your meetings file opens fine now, so nothing was changed. Restart DealLingo.".to_string())
         }
         Err((ProblemKind::Locked, why)) => Err(format!("Another program is using the meetings file, so nothing was changed. Close it and try again. ({why})")),
         _ => Ok(()),
@@ -283,7 +283,7 @@ pub fn start_new(dir: &Path, stamp: u64, kind: ProblemKind) -> Result<(), String
 
 fn write_marker(dir: &Path, pending: &Pending) -> Result<(), String> {
     if dir.join(MARKER).exists() {
-        return Err("An earlier recovery is still being finished. Restart NexQ".to_string());
+        return Err("An earlier recovery is still being finished. Restart DealLingo".to_string());
     }
     let text = serde_json::to_string(pending).map_err(|e| e.to_string())?;
     crate::store_guard::write_atomic(&dir.join(MARKER), text.as_bytes()).map_err(|e| format!("Couldn't start the recovery: {e}"))
@@ -522,7 +522,7 @@ mod tests {
         let before = fs::read(&path).unwrap();
         let (kind, why) = probe(&path).unwrap_err();
         assert_eq!(kind, ProblemKind::Newer);
-        assert!(why.contains("newer NexQ"));
+        assert!(why.contains("newer DealLingo"));
         assert_eq!(fs::read(&path).unwrap(), before);
         make_db(&d.join("ok.db"), 1, top_version());
         assert!(probe(&d.join("ok.db")).is_ok(), "the same version is fine");

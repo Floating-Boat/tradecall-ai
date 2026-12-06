@@ -1,4 +1,4 @@
-# TradeCall AI engineering decisions
+# DealLingo engineering decisions
 
 ## 2026-11-29 — Preserve NexQ and use incremental adapters
 

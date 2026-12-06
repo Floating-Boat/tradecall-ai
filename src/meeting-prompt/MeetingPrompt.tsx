@@ -17,7 +17,7 @@ type MenuKind = "scenario" | "workspace";
 
 /**
  * The meeting-detection prompt: a small always-on-top card at the top of the
- * screen when Zoom, Teams, Meet… start a call. Start opens a NexQ meeting
+ * screen when Zoom, Teams, Meet… start a call. Start opens a DealLingo meeting
  * named after the call; it goes away on its own after a while.
  */
 export function MeetingPrompt({
@@ -187,7 +187,7 @@ export function MeetingPrompt({
                 className="flex items-center gap-1.5 py-2 pl-3.5 pr-3 text-xs font-semibold transition-all duration-150 hover:brightness-110 active:scale-[0.97] cursor-pointer"
               >
                 <Play className="h-3 w-3 fill-current" aria-hidden="true" />
-                Start NexQ
+                Start DealLingo
               </button>
               <button
                 ref={chevronRef}

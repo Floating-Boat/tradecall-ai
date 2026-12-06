@@ -147,7 +147,7 @@ export function WelcomeStep({ onDetectionComplete }: WelcomeStepProps) {
           <Sparkles className="h-8 w-8 text-primary" />
         </div>
         <h2 className="text-2xl font-semibold text-foreground">
-          欢迎使用 TradeCall AI
+          欢迎使用 DealLingo
         </h2>
         <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
           现在开始配置实时通话翻译与 AI 回复助手，整个过程只需几分钟。

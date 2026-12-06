@@ -174,8 +174,8 @@ export function LauncherView() {
         <SkipLinks />
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-2.5">
           <div className="flex items-center gap-2.5">
-            <img src="/nexq-icon.png" alt="TradeCall AI" className="h-7 w-7 rounded-lg" />
-            <span className="text-sm font-bold tracking-tight text-foreground">TradeCall AI</span>
+            <img src="/nexq-icon.png" alt="DealLingo" className="h-7 w-7 rounded-lg" />
+            <span className="text-sm font-bold tracking-tight text-foreground">DealLingo</span>
           </div>
 
           {activeMeeting && (
@@ -225,7 +225,7 @@ export function LauncherView() {
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap pr-5 ui-meta text-muted-foreground">
             <span className="hidden min-[900px]:inline">&copy; {new Date().getFullYear()} {NEXQ_DEVELOPER}</span>
             <span className="hidden text-muted-foreground/60 min-[900px]:inline">|</span>
-          <span className="font-medium">TradeCall AI v{NEXQ_VERSION}</span>
+          <span className="font-medium">DealLingo v{NEXQ_VERSION}</span>
           </div>
         </footer>
 

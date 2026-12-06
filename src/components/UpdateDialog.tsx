@@ -288,7 +288,7 @@ export function UpdateDialog() {
           <button
             onClick={() => setDialogOpen(false)}
             disabled={installing}
-            title={autoUpdate ? "It installs by itself when you quit NexQ" : undefined}
+            title={autoUpdate ? "It installs by itself when you quit DealLingo" : undefined}
             className="rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground disabled:opacity-50"
           >
             Later

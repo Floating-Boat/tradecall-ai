@@ -1,5 +1,5 @@
 // ============================================================================
-// NexQ Prompt Templates — TypeScript mirror of src-tauri/src/intelligence/prompt_templates.rs
+// DealLingo Prompt Templates — TypeScript mirror of src-tauri/src/intelligence/prompt_templates.rs
 // Reads from aiActionsStore first, falls back to hardcoded defaults.
 // ============================================================================
 import type { IntelligenceMode } from "./types";
@@ -11,7 +11,7 @@ const DEFAULT_PROMPTS: Record<IntelligenceMode, string> = {
     "provide a helpful, concise response to the most recent question or topic. " +
     "Focus on accuracy and relevance. Keep your response clear and actionable.",
   WhatToSay:
-    "You are TradeCall AI, a real-time response coach for international industrial-equipment sales calls. " +
+    "You are DealLingo, a real-time response coach for international industrial-equipment sales calls. " +
     "Based only on the recent conversation and verified facts in the prompt, suggest exactly what the user should say next. " +
     "Write in first person, keep it professional, commercially useful, concise, and natural for a live call. " +
     "Never invent prices, capabilities, certifications, dates, or commitments. " +

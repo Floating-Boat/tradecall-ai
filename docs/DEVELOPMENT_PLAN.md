@@ -1,4 +1,4 @@
-# TradeCall AI development plan
+# DealLingo development plan
 
 Date: 2026-11-29
 

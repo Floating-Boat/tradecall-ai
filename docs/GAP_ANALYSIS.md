@@ -1,4 +1,4 @@
-# TradeCall AI gap analysis
+# DealLingo gap analysis
 
 Date: 2026-11-29
 

@@ -1,11 +1,11 @@
-# TradeCall AI requirements
+# DealLingo requirements
 
 Status: audited draft for Phase 1  
 Date: 2026-11-29
 
 ## 1. Product statement
 
-TradeCall AI is a Windows desktop assistant for foreign-trade sales calls. An Android phone continues to use its SIM card and existing number. Windows Phone Link carries the call to the PC. The application captures both sides, shows live Simplified Chinese translation, tracks the full dialogue, and proposes concise bilingual replies for the human user to speak.
+DealLingo is a Windows desktop assistant for foreign-trade sales calls. An Android phone continues to use its SIM card and existing number. Windows Phone Link carries the call to the PC. The application captures both sides, shows live Simplified Chinese translation, tracks the full dialogue, and proposes concise bilingual replies for the human user to speak.
 
 The product is not an autonomous calling agent and must not speak, send messages, make commitments, or execute external actions without the user.
 

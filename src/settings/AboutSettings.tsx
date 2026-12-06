@@ -24,7 +24,7 @@ import {
 } from "../hooks/useUpdater";
 import { open } from "@tauri-apps/plugin-shell";
 
-const GITHUB_URL = "https://github.com/naxhq/NexQ";
+const GITHUB_URL = "https://github.com/Floating-Boat/tradecall-ai";
 
 function timeSince(ms: number): string {
   const secs = Math.floor((Date.now() - ms) / 1000);
@@ -84,7 +84,7 @@ function Diagnostics() {
       <div>
         <p className="text-sm font-medium text-foreground">Diagnostics</p>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          NexQ keeps a log on this computer to help diagnose problems. API keys are removed
+          DealLingo keeps a log on this computer to help diagnose problems. API keys are removed
           automatically; attach it when you report an issue.
         </p>
         {info && (
@@ -175,7 +175,7 @@ export function AboutSettings() {
   } else if (phase === "ready" && version) {
     dotClass = "bg-primary";
     title = `v${version} ready to install`;
-    detail = autoUpdate ? "Installs when you quit NexQ" : "Open it to install";
+    detail = autoUpdate ? "Installs when you quit DealLingo" : "Open it to install";
     action = { label: "What's new", onClick: () => openUpdateDialog(), primary: true };
   } else if (phase === "error") {
     dotClass = "bg-destructive";
@@ -197,9 +197,9 @@ export function AboutSettings() {
       {/* App Identity Card */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-6">
         <div className="flex items-start gap-5">
-          <img src="/nexq-icon.png" alt="NexQ" className="h-14 w-14 shrink-0 rounded-2xl" />
+          <img src="/nexq-icon.png" alt="DealLingo" className="h-14 w-14 shrink-0 rounded-2xl" />
           <div>
-            <h3 className="text-lg font-bold text-foreground">NexQ</h3>
+            <h3 className="text-lg font-bold text-foreground">DealLingo</h3>
             <p className="text-xs text-muted-foreground">
               v{NEXQ_VERSION}
             </p>
@@ -352,7 +352,7 @@ export function AboutSettings() {
       {/* Footer */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-5">
         <p className="text-xs text-muted-foreground/60 leading-relaxed">
-          NexQ is an open desktop application. All processing can run locally
+          DealLingo is an open desktop application. All processing can run locally
           with Ollama or LM Studio, or optionally connect to cloud AI providers.
         </p>
       </div>

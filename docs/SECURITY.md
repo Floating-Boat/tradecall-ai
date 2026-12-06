@@ -1,4 +1,4 @@
-# TradeCall AI security and privacy
+# DealLingo security and privacy
 
 Date: 2026-11-29
 

@@ -1,4 +1,4 @@
-# TradeCall AI progress
+# DealLingo progress
 
 ## 2026-11-29 — Phase 1 source import and audit
 
@@ -182,4 +182,36 @@ Implement the Qwen LiveTranslate adapter with protocol fixtures and mocked WebSo
 2. 打开“设置 → AI 回复模型 → DeepSeek”，点击“加载模型”并选择一个模型。
 3. 离开设置后重新进入，确认出现“当前模型（自动保存）”且名称保持不变。
 4. 开始一次测试通话，点击“回复建议”；若失败，界面应显示具体中文原因，而不是统一英文错误。
+
+## 2026-12-06 — 产品品牌统一为 DealLingo
+
+### Completed
+
+- 将应用窗口、启动向导、设置页、悬浮层、托盘菜单、运行时提示和错误信息中的产品名称统一为 `DealLingo`。
+- 将 Tauri 产品名、窗口标题、托盘提示和更新地址切换到 DealLingo / `Floating-Boat/tradecall-ai`。
+- 更新项目 README 和当前产品文档中的品牌名称，并明确保留 NexQ 的 MIT 许可与上游归属。
+- 为兼容已保存的 Token、设置和本地数据，保留 `com.nexq.app`、系统凭据前缀、内部包名及本地数据目录名称。
+
+### Verification
+
+- 静态残留检查：界面及运行时源码中不再使用 NexQ 或 TradeCall AI 作为当前产品名称。
+- 更新地址不再指向上游 NexQ 发布页，避免衍生版本意外接收上游安装包。
+- 未读取、输出或修改任何 DeepSeek / 阿里云 Token。
+- `git diff --check`：**PASS**；`src-tauri/tauri.conf.json` JSON 解析：**PASS**。
+- 前端测试：**受执行环境限制未运行**。Codex 沙箱启动 Node 24 时触发既有 `ncrypto::CSPRNG` 断言。
+- Rust `cargo check --lib`：**受本机环境限制未完成**。当前会话未找到 `libclang.dll`，`whisper-rs-sys` 在 bindgen 阶段停止；本次修改仅涉及字符串与配置文本。
+
+## 2026-12-06 — DealLingo Windows 便携版构建
+
+### Completed
+
+- 将已生成前端资源中的旧品牌文本同步为 DealLingo，并确认未残留旧的界面品牌名称。
+- 使用 Visual Studio LLVM `clang-cl`、`libclang.dll` 和 Windows MSVC ABI 完成 Release 构建。
+- 生成便携版 `D:\TradeCall-AI\DealLingo.exe`，版本 `3.0.0`，文件大小约 50.19 MB。
+- SHA-256：`2109537E6AFAFB4BEFD6390AE6535DE6A5DBEC5B5B69D4F4C7DF30D197E28694`。
+
+### Notes
+
+- 当前产物是无需安装的便携 EXE，不是 NSIS 安装程序。
+- 产物尚未使用商业代码签名证书签名，Windows 首次运行时可能显示未知发布者提示。
 

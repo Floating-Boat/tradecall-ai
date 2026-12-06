@@ -16,7 +16,7 @@ export function recoveryText(items: StoreRecovery[]): { title: string; lines: st
   const lines = items.map((i) => {
     const what = FILE_HOLDS[i.file] ?? i.file;
     return i.restored
-      ? `The file with ${what} was damaged. NexQ put back the last good copy.`
+      ? `The file with ${what} was damaged. DealLingo put back the last good copy.`
       : `The file with ${what} was damaged and there was no good copy, so they start from the defaults.`;
   });
   const kept = items.flatMap((i) => (i.kept_as ? [i.kept_as] : []));

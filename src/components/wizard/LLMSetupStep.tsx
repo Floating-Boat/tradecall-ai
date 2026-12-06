@@ -324,7 +324,7 @@ export function LLMSetupStep({
         {agent && (
           <div className="space-y-3 rounded-xl border border-border/30 bg-secondary/20 px-5 py-4">
             <p className="text-xs text-muted-foreground">
-              使用本机已有的 {agent.name} 登录信息，TradeCall AI 不会读取您的凭据。
+              使用本机已有的 {agent.name} 登录信息，DealLingo 不会读取您的凭据。
             </p>
             {agentOutdated && (
               <p className="text-xs font-medium text-warning">

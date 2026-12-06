@@ -445,7 +445,7 @@ export function MeetingAudioSettings() {
         </label>
       </div>
 
-      {/* Phone Link is a hardware validation gate for TradeCall AI. These checks
+      {/* Phone Link is a hardware validation gate for DealLingo. These checks
           are deliberately diagnostic only: a human still confirms channel
           separation, intelligibility, echo and stability during a test call. */}
       <div className="rounded-xl border border-sky-500/25 bg-sky-500/5 px-4 py-3">
